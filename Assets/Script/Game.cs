@@ -1,3 +1,4 @@
+using System;
 using Script;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,15 +9,18 @@ namespace Assets.Script
     public class Game : MonoBehaviour
     {
         public GameObject patientPrefab;
+        public GameObject roomPrefab;
         public GameObject endMenu;
         private int _waveNumber = 0;
         private int _remainingPatients = 0;
-        private List<Patient> _patients = new();
+        private readonly List<Patient> _patients = new();
+        public readonly List<Room> _rooms = new();
         
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
             GeneratePatients();
+            GenerateRooms();
             GameObject patientTest = Instantiate(patientPrefab, new Vector2(0, 0), Quaternion.identity);
             patientTest.GetComponent<Patient>().state = PatientStates.Waiting;
         }
@@ -65,6 +69,20 @@ namespace Assets.Script
                     default:
                         break;
                 }
+            }
+        }
+        
+        void GenerateRooms()
+        {
+            for (var i = 0; i < 2 ; i++)
+            {
+                var newRoom = Instantiate(roomPrefab, new Vector2(6.17f-i*5.5f, 3), Quaternion.identity);
+                _rooms.Add(newRoom.GetComponent<Room>());
+            }
+            for (var i = 0; i < 2 ; i++)
+            {
+                var newRoom = Instantiate(roomPrefab, new Vector2(6.17f-i*5.5f, -3), Quaternion.identity);
+                _rooms.Add(newRoom.GetComponent<Room>());
             }
         }
     }
