@@ -3,6 +3,8 @@ using Script;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using Assets.Script;
+
 
 namespace Assets.Script
 {
@@ -16,13 +18,22 @@ namespace Assets.Script
         private readonly List<Patient> _patients = new();
         public readonly List<Room> _rooms = new();
         
+        public float distanceNearPlayer = 1.5f;
+        
+        private Transform _playerTransform;
+        
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
             GeneratePatients();
             GenerateRooms();
             GameObject patientTest = Instantiate(patientPrefab, new Vector2(0, 0), Quaternion.identity);
-            patientTest.GetComponent<Patient>().state = PatientStates.Waiting;
+            
+            var player = FindAnyObjectByType<PlayerMovement>();
+            if (player != null)
+            {
+                _playerTransform = player.transform;
+            }
         }
 
         public void EndGame()
@@ -58,9 +69,12 @@ namespace Assets.Script
         {
             foreach (var patient in _patients.ToList())
             {
+                Debug.Log(patient.state);
                 switch (patient.state)
                 {
-                    case PatientStates.WalkingOut:
+                    case PatientStates.FollowingPlayer:
+                        Debug.Log("Patient is following");
+                        patient.SelfDirection = Movement.CoordinatesToFollowPlayer(patient.transform,_playerTransform,distanceNearPlayer);
                         break;
                     case PatientStates.Exited:
                         _remainingPatients--;

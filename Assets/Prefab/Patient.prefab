@@ -362,6 +362,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   moveSpeed: 5
-  state: 3
+  state: 1
   timeBeforeDeath: 10
   PabloPrefab: {fileID: 244109169023906759, guid: efa51b799e74af242871a0a41c59e551, type: 3}

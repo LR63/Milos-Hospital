@@ -9,7 +9,7 @@ namespace Script
     {
         [Header("Paramètres")]
         [Range(0f, 10f)] public float moveSpeed = 7f;
-        public PatientStates state = WalkingOut;
+        public PatientStates state = FollowingPlayer;
         public float timeBeforeDeath = 10f;
 
         [Header("Prefab Pablo")]
@@ -18,6 +18,8 @@ namespace Script
         private Rigidbody2D _rigidbody2D;
         private float timer = 0f;
         private TMP_Text _textMeshPro;
+
+        public Vector2 SelfDirection { get; set; }
 
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -29,6 +31,7 @@ namespace Script
             {
                 Debug.LogError("TMP_Text component not found in children.");
             }
+            SelfDirection = Vector2.zero;
             // Debug.Log(state);
         }
 
@@ -47,8 +50,8 @@ namespace Script
                     if (timeBeforeDeath - timer < 0) _textMeshPro.SetText("0");
                     else _textMeshPro.SetText("{0:0}", timeBeforeDeath - timer);
                     break;
-                case Walking:
-                    // Walking toward a room
+                case FollowingPlayer:
+                    Movement.Move(SelfDirection, moveSpeed, _rigidbody2D);
                     break;
                 case Laying:
                     // Waiting for treatment
