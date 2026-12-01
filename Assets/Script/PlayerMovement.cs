@@ -17,6 +17,8 @@ namespace Assets.Script
 
         private Rigidbody2D _rigidbody2D;
 
+        public Boolean IsGuidingAPatient { get; set; }
+
         // private SpriteRenderer _spriteRenderer;
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -26,6 +28,7 @@ namespace Assets.Script
             moveAction = InputSystem.actions.FindAction("Move");
             if (moveAction == null) throw new NullReferenceException("Couldn't find InputAction");
             //_spriteRenderer = gameObject.transform.Find("Sprites").GetComponent<SpriteRenderer>();
+            IsGuidingAPatient = false;
         }
 
         // Update is called once per frame

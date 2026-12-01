@@ -9,7 +9,7 @@ namespace Script
     {
         [Header("Paramètres")]
         [Range(0f, 10f)] public float moveSpeed = 7f;
-        public PatientStates state = FollowingPlayer;
+        public PatientStates state;
         public float timeBeforeDeath = 10f;
 
         [Header("Prefab Pablo")]
@@ -32,7 +32,6 @@ namespace Script
                 Debug.LogError("TMP_Text component not found in children.");
             }
             SelfDirection = Vector2.zero;
-            // Debug.Log(state);
         }
 
         // Update is called once per frame
@@ -78,5 +77,6 @@ namespace Script
                     break;
             }
         }
+        
     }
 }

@@ -16,7 +16,8 @@ namespace Assets.Script
         private int _waveNumber = 0;
         private int _remainingPatients = 0;
         private readonly List<Patient> _patients = new();
-        public readonly List<Room> _rooms = new();
+        private readonly PlayerMovement _player = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerMovement>();
+        private readonly List<Room> _rooms = new();
         
         public float distanceNearPlayer = 1.5f;
         
@@ -29,11 +30,7 @@ namespace Assets.Script
             GenerateRooms();
             GameObject patientTest = Instantiate(patientPrefab, new Vector2(0, 0), Quaternion.identity);
             
-            var player = FindAnyObjectByType<PlayerMovement>();
-            if (player != null)
-            {
-                _playerTransform = player.transform;
-            }
+            _playerTransform = _player.transform;
         }
 
         public void EndGame()
@@ -69,9 +66,14 @@ namespace Assets.Script
         {
             foreach (var patient in _patients.ToList())
             {
-                Debug.Log(patient.state);
                 switch (patient.state)
                 {
+                    case PatientStates.Waiting:
+                        if ((_playerTransform.position - patient.transform.position).magnitude < distanceNearPlayer)
+                        {
+                            // patient.
+                        }
+                        break;
                     case PatientStates.FollowingPlayer:
                         Debug.Log("Patient is following");
                         patient.SelfDirection = Movement.CoordinatesToFollowPlayer(patient.transform,_playerTransform,distanceNearPlayer);
