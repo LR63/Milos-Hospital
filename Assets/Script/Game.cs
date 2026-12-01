@@ -1,12 +1,14 @@
+using Script;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-namespace Script
+namespace Assets.Script
 {
     public class Game : MonoBehaviour
     {
         public GameObject patientPrefab;
+        public GameObject endMenu;
         private int _waveNumber = 0;
         private int _remainingPatients = 0;
         private List<Patient> _patients = new();
@@ -22,6 +24,9 @@ namespace Script
         public void EndGame()
         {
             Debug.Log("Game Over");
+            var milo = FindAnyObjectByType<PlayerMovement>();
+            milo.canMove = false;
+            endMenu.SetActive(true);
         }
 
         // Update is called once per frame

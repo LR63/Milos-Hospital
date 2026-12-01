@@ -9,6 +9,7 @@ namespace Assets.Script
     public class PlayerMovement : MonoBehaviour
     {
         [Range(0f, 10f)] public float moveSpeed = 7f;
+        public bool canMove = true;
 
         private InputAction moveAction;
 
@@ -31,7 +32,13 @@ namespace Assets.Script
         private void Update()
         {
             _move = moveAction.ReadValue<Vector2>();
-            Movement.Move(_move, moveSpeed, _rigidbody2D);
+            if (canMove)
+            {
+                Movement.Move(_move, moveSpeed, _rigidbody2D);
+            } else 
+            {
+                Movement.Move(Vector2.zero, moveSpeed, _rigidbody2D);
+            }
         }
     }
 }
