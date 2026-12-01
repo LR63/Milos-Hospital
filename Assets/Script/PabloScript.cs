@@ -9,14 +9,16 @@ public class PabloScript : MonoBehaviour
     [Range(0f, 10f)] public float moveSpeed = 5f;
     public float distanceNearPlayer = 1.5f; // Distance à laquelle Pablo considère qu'il est "proche" du joueur
     public float timeBeforeDisappear = 5f;
-
+    
     private float timer = 0f;
     private Rigidbody2D _rigidbody2D;
     private Transform playerTransform;
+    private Game game;
 
     private void Start()
     {
         _rigidbody2D = GetComponent<Rigidbody2D>();
+        game = FindAnyObjectByType<Game>();
 
         var player = FindAnyObjectByType<PlayerMovement>();
         if (player != null)
@@ -42,6 +44,7 @@ public class PabloScript : MonoBehaviour
         else
         {
             Movement.Move(Vector2.zero, moveSpeed, _rigidbody2D);
+            game.EndGame();
         }
     }
 

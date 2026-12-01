@@ -19,6 +19,11 @@ namespace Script
             patientTest.GetComponent<Patient>().state = PatientStates.Waiting;
         }
 
+        public void EndGame()
+        {
+            Debug.Log("Game Over");
+        }
+
         // Update is called once per frame
         void Update()
         {
