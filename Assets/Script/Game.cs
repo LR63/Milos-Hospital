@@ -16,7 +16,7 @@ namespace Assets.Script
         private int _waveNumber = 0;
         private int _remainingPatients = 0;
         private readonly List<Patient> _patients = new();
-        private readonly PlayerMovement _player = GameObject.FindGameObjectWithTag("Player").GetComponent<PlayerMovement>();
+        private PlayerMovement _player;
         private readonly List<Room> _rooms = new();
         
         public float distanceNearPlayer = 1.5f;
@@ -30,6 +30,7 @@ namespace Assets.Script
             GenerateRooms();
             GameObject patientTest = Instantiate(patientPrefab, new Vector2(0, 0), Quaternion.identity);
             
+            _player = FindAnyObjectByType<PlayerMovement>();
             _playerTransform = _player.transform;
         }
 
