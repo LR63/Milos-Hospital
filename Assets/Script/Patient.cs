@@ -57,7 +57,6 @@ namespace Script
                     // Dead
                     _ = Instantiate(PabloPrefab, transform.position, Quaternion.identity);
                     state = Exited;
-                    // PABLO ??!?
                     break;
                 case Running:
                     // Panic
