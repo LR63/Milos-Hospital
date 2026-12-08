@@ -1611,6 +1611,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   moveSpeed: 7
   canMove: 1
+  isInteracting: 0
 --- !u!61 &1224377692
 BoxCollider2D:
   m_ObjectHideFlags: 0

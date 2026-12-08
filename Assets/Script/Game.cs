@@ -30,7 +30,7 @@ namespace Assets.Script
         {
             GeneratePatients();
             GenerateRooms();
-            GameObject patientTest = Instantiate(patientPrefab, new Vector2(0, 0), Quaternion.identity);
+            // GameObject patientTest = Instantiate(patientPrefab, new Vector2(0, 0), Quaternion.identity);
             
             _player = FindAnyObjectByType<PlayerMovement>();
             _playerTransform = _player.transform;
@@ -83,9 +83,13 @@ namespace Assets.Script
                             patient.CanBePicked = false;
                             _onePatientIsReady = false;
                         }
+
+                        if (patient.CanBePicked && _player.isInteracting)
+                        {
+                            patient.state = PatientStates.FollowingPlayer;
+                        }
                         break;
                     case PatientStates.FollowingPlayer:
-                        Debug.Log("Patient is following");
                         patient.SelfDirection = Movement.CoordinatesToFollowPlayer(patient.transform,_playerTransform,distanceNearPlayer);
                         break;
                     case PatientStates.Exited:

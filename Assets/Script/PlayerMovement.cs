@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Script;
+using UnityEngine.Serialization;
 
 namespace Assets.Script
 {
@@ -11,12 +12,13 @@ namespace Assets.Script
         [Range(0f, 10f)] public float moveSpeed = 7f;
         public bool canMove = true;
 
-        private InputAction moveAction;
+        private InputAction _moveAction;
+        private InputAction _interaction;
 
         private Vector2 _move;
+        public bool isInteracting = false;
 
         private Rigidbody2D _rigidbody2D;
-
         public Boolean IsGuidingAPatient { get; set; }
 
         // private SpriteRenderer _spriteRenderer;
@@ -25,8 +27,13 @@ namespace Assets.Script
         private void Start()
         {
             _rigidbody2D = GetComponent<Rigidbody2D>();
-            moveAction = InputSystem.actions.FindAction("Move");
-            if (moveAction == null) throw new NullReferenceException("Couldn't find InputAction");
+            
+            _moveAction = InputSystem.actions.FindAction("Move");
+            if (_moveAction == null) throw new NullReferenceException("Couldn't find InputAction");
+            
+            _interaction = InputSystem.actions.FindAction("Interact");
+            if (_interaction == null) throw new NullReferenceException("Couldn't find InputAction");
+            
             //_spriteRenderer = gameObject.transform.Find("Sprites").GetComponent<SpriteRenderer>();
             IsGuidingAPatient = false;
         }
@@ -34,7 +41,14 @@ namespace Assets.Script
         // Update is called once per frame
         private void Update()
         {
-            _move = moveAction.ReadValue<Vector2>();
+            _move = _moveAction.ReadValue<Vector2>();
+            isInteracting = (_interaction.ReadValue<float>()==1.0f);
+            Movement.Move(_move, moveSpeed, _rigidbody2D);
+
+            if (isInteracting)
+            {
+                Debug.Log("Interacting");
+            }
             if (canMove)
             {
                 Movement.Move(_move, moveSpeed, _rigidbody2D);
