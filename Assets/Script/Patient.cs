@@ -12,12 +12,15 @@ namespace Script
         public PatientStates state;
         public float timeBeforeDeath = 10f;
 
+        public bool CanBePicked = false;
+        
         [Header("Prefab Pablo")]
         public GameObject PabloPrefab;
 
         private Rigidbody2D _rigidbody2D;
         private float timer = 0f;
-        private TMP_Text _textMeshPro;
+        public TMP_Text TimerText;
+        public TMP_Text Interaction;
 
         public Vector2 SelfDirection { get; set; }
 
@@ -26,8 +29,7 @@ namespace Script
         private void Start()
         {
             _rigidbody2D = GetComponent<Rigidbody2D>();
-            _textMeshPro = GetComponentInChildren<TMP_Text>();
-            if (_textMeshPro == null)
+            if (TimerText == null || Interaction == null)
             {
                 Debug.LogError("TMP_Text component not found in children.");
             }
@@ -37,6 +39,14 @@ namespace Script
         // Update is called once per frame
         private void Update()
         {
+            if (CanBePicked)
+            {
+                Interaction.SetText("E");
+            }
+            else
+            {
+                Interaction.SetText("");
+            }
             switch (state)
             {
                 case Waiting:
@@ -46,8 +56,8 @@ namespace Script
                     {
                         state = Dead;
                     }
-                    if (timeBeforeDeath - timer < 0) _textMeshPro.SetText("0");
-                    else _textMeshPro.SetText("{0:0}", timeBeforeDeath - timer);
+                    if (timeBeforeDeath - timer < 0) TimerText.SetText("0");
+                    else TimerText.SetText("{0:0}", timeBeforeDeath - timer);
                     break;
                 case FollowingPlayer:
                     Movement.Move(SelfDirection, moveSpeed, _rigidbody2D);

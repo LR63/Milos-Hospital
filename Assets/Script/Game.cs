@@ -18,6 +18,8 @@ namespace Assets.Script
         private readonly List<Patient> _patients = new();
         private PlayerMovement _player;
         private readonly List<Room> _rooms = new();
+
+        private bool _onePatientIsReady = false;
         
         public float distanceNearPlayer = 1.5f;
         
@@ -70,9 +72,16 @@ namespace Assets.Script
                 switch (patient.state)
                 {
                     case PatientStates.Waiting:
-                        if ((_playerTransform.position - patient.transform.position).magnitude < distanceNearPlayer)
+                        if (!_onePatientIsReady && (_playerTransform.position - patient.transform.position).magnitude < distanceNearPlayer)
                         {
-                            // patient.
+                            patient.CanBePicked = true;
+                            _onePatientIsReady = true;
+                        } else if (patient.CanBePicked &&
+                                   (_playerTransform.position - patient.transform.position).magnitude >
+                                   distanceNearPlayer)
+                        {
+                            patient.CanBePicked = false;
+                            _onePatientIsReady = false;
                         }
                         break;
                     case PatientStates.FollowingPlayer:

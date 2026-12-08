@@ -728,6 +728,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   patientPrefab: {fileID: 1098390636821350596, guid: dbb1916cb0b77187ca028db6656e9eba, type: 3}
   roomPrefab: {fileID: 1546931999407171930, guid: cf5a98760d96b6c7aa0db4b91cd70a81, type: 3}
+  distanceNearPlayer: 1.5
 --- !u!1 &536197052
 GameObject:
   m_ObjectHideFlags: 0
