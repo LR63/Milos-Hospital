@@ -1,9 +1,13 @@
+using Script;
+using System;
+using TMPro;
+using UnityEditor.Experimental.GraphView;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.Serialization;
 using static Script.PatientStates;
-using TMPro;
 
-namespace Script
+namespace Assets.Script
 {
     public class Patient : MonoBehaviour
     {
@@ -15,6 +19,8 @@ namespace Script
         [Header("Prefab Pablo")]
         public GameObject PabloPrefab;
 
+        public WaitingRoom WaitingRoom { get; set; }
+        private Seat _seat;
         private Rigidbody2D _rigidbody2D;
         private float timer = 0f;
         private TMP_Text _textMeshPro;
@@ -32,16 +38,47 @@ namespace Script
             // Debug.Log(state);
         }
 
+        private void MoveToSeat()
+        {
+            if (_seat != null)
+            {
+                Vector2 direction = _seat.SeatObject.transform.position - transform.position;
+                float distance = direction.magnitude;
+                if (distance > 0.2f)
+                {
+                    Vector2 moveDirection = direction.normalized;
+                    Movement.Move(moveDirection, moveSpeed, _rigidbody2D);
+                }
+                else
+                {
+                    Movement.Move(Vector2.zero, moveSpeed, _rigidbody2D);
+                    state = Waiting;
+                }
+            }
+        }
+
         // Update is called once per frame
         private void Update()
         {
             switch (state)
             {
+                case Arriving:
+                    // Arriving at the hospital
+                    if (_seat != null)
+                    {
+                        MoveToSeat();
+                    } else
+                    {
+                        _seat = WaitingRoom.GetFirstEmpty();
+                        _seat.IsOccupied = true;
+                    }
+                    break;
                 case Waiting:
                     // Waiting for an empty room
                     timer += Time.deltaTime;
                     if (timer > timeBeforeDeath)
                     {
+                        _seat.IsOccupied = false;
                         state = Dead;
                     }
                     if (timeBeforeDeath - timer < 0) _textMeshPro.SetText("0");

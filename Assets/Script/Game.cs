@@ -7,18 +7,22 @@ namespace Assets.Script
 {
     public class Game : MonoBehaviour
     {
-        public GameObject patientPrefab;
+        public Patient patientPrefab;
         public GameObject endMenu;
+        public WaitingRoom waitingRoom;
         private int _waveNumber = 0;
         private int _remainingPatients = 0;
         private List<Patient> _patients = new();
-        
+
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
             GeneratePatients();
-            GameObject patientTest = Instantiate(patientPrefab, new Vector2(0, 0), Quaternion.identity);
-            patientTest.GetComponent<Patient>().state = PatientStates.Waiting;
+            /*
+            Patient patientTest = Instantiate(patientPrefab, new Vector2(0, 0), Quaternion.identity);
+            patientTest.WaitingRoom = waitingRoom;
+            patientTest.state = PatientStates.Waiting;
+            */
         }
 
         public void EndGame()
@@ -44,8 +48,9 @@ namespace Assets.Script
         {
             for (int i = 0; i < 4 + _waveNumber; i++)
             {
-                var newPatient = Instantiate(patientPrefab, new Vector2(i*2, 0), Quaternion.identity);
-                _patients.Add(newPatient.GetComponent<Patient>());
+                Patient newPatient = Instantiate(patientPrefab, new Vector2(i*2, 0), Quaternion.identity);
+                newPatient.WaitingRoom = waitingRoom;
+                _patients.Add(newPatient);
             }
             _remainingPatients = _patients.Count;
         }
