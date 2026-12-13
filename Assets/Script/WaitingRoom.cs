@@ -7,11 +7,10 @@ namespace Assets.Script
 {
     public class WaitingRoom : MonoBehaviour
     {
-        private List<Seat> Seats;
+        private List<Seat> Seats = new();
 
         private void Start()
         {
-            Seats = new List<Seat>();
             foreach (Transform child in transform)
             {
                 Seats.Add(new Seat

@@ -12,18 +12,10 @@ namespace Assets.Script
         public WaitingRoom waitingRoom;
         private int _waveNumber = 0;
         private int _remainingPatients = 0;
+        private int _patientsToSpawn = 0;
         private List<Patient> _patients = new();
-
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
-        void Start()
-        {
-            GeneratePatients();
-            /*
-            Patient patientTest = Instantiate(patientPrefab, new Vector2(0, 0), Quaternion.identity);
-            patientTest.WaitingRoom = waitingRoom;
-            patientTest.state = PatientStates.Waiting;
-            */
-        }
+        private float _timeSinceLastPatient = 0f;
+        private float _timeBeforeNextPatient = 0f;
 
         public void EndGame()
         {
@@ -40,19 +32,25 @@ namespace Assets.Script
             if (_remainingPatients == 0)
             {
                 _waveNumber++;
-                GeneratePatients();
+                _patientsToSpawn = 4 + _waveNumber;
             }
+
+            if (_patientsToSpawn > 0 && _timeSinceLastPatient > _timeBeforeNextPatient && waitingRoom.GetFirstEmpty() != null)
+            {
+                _timeSinceLastPatient = 0f;
+                _timeBeforeNextPatient = UnityEngine.Random.Range(1f, 3f);
+                GeneratePatient();
+                _patientsToSpawn--;
+            }
+            _timeSinceLastPatient += Time.deltaTime;
+            _remainingPatients = _patients.Count;
         }
 
-        void GeneratePatients()
+        void GeneratePatient()
         {
-            for (int i = 0; i < 4 + _waveNumber; i++)
-            {
-                Patient newPatient = Instantiate(patientPrefab, new Vector2(i*2, 0), Quaternion.identity);
-                newPatient.WaitingRoom = waitingRoom;
-                _patients.Add(newPatient);
-            }
-            _remainingPatients = _patients.Count;
+            Patient newPatient = Instantiate(patientPrefab, new Vector2(0, 0), Quaternion.identity);
+            newPatient.WaitingRoom = waitingRoom;
+            _patients.Add(newPatient);
         }
 
         void UpdatePatients()
@@ -64,7 +62,6 @@ namespace Assets.Script
                     case PatientStates.WalkingOut:
                         break;
                     case PatientStates.Exited:
-                        _remainingPatients--;
                         _patients.Remove(patient);
                         break;
                     default:

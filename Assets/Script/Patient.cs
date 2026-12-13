@@ -67,7 +67,8 @@ namespace Assets.Script
                     if (_seat != null)
                     {
                         MoveToSeat();
-                    } else
+                    }
+                    else
                     {
                         _seat = WaitingRoom.GetFirstEmpty();
                         _seat.IsOccupied = true;
