@@ -44,7 +44,7 @@ namespace Assets.Script
             {
                 Vector2 direction = _seat.SeatObject.transform.position - transform.position;
                 float distance = direction.magnitude;
-                if (distance > 0.2f)
+                if (distance > 0.1f)
                 {
                     Vector2 moveDirection = direction.normalized;
                     Movement.Move(moveDirection, moveSpeed, _rigidbody2D);
@@ -109,7 +109,6 @@ namespace Assets.Script
                     Destroy(this.gameObject);
                     break;
                 default:
-                    Debug.Log("c'est pas normal");
                     break;
             }
         }

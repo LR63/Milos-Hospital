@@ -179,6 +179,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 541e98f8690ccf048b604c8dd7e3456c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  playerTransform: {fileID: 0}
-  moveSpeed: 4
+  moveSpeed: 3
   distanceNearPlayer: 1
+  timeBeforeDisappear: 5

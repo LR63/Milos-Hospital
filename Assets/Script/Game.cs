@@ -1,6 +1,7 @@
 using Script;
 using System.Collections.Generic;
 using System.Linq;
+using TMPro;
 using UnityEngine;
 
 namespace Assets.Script
@@ -9,6 +10,8 @@ namespace Assets.Script
     {
         public Patient patientPrefab;
         public GameObject endMenu;
+        public TMP_Text waveNumberText;
+        public TMP_Text remainingPatientsText;
         public WaitingRoom waitingRoom;
         private int _waveNumber = 0;
         private int _remainingPatients = 0;
@@ -29,12 +32,6 @@ namespace Assets.Script
         void Update()
         {
             UpdatePatients();
-            if (_remainingPatients == 0)
-            {
-                _waveNumber++;
-                _patientsToSpawn = 4 + _waveNumber;
-            }
-
             if (_patientsToSpawn > 0 && _timeSinceLastPatient > _timeBeforeNextPatient && waitingRoom.GetFirstEmpty() != null)
             {
                 _timeSinceLastPatient = 0f;
@@ -44,6 +41,14 @@ namespace Assets.Script
             }
             _timeSinceLastPatient += Time.deltaTime;
             _remainingPatients = _patients.Count;
+            remainingPatientsText.SetText("Patients restants: {0}", _patientsToSpawn);
+
+            if (_remainingPatients == 0)
+            {
+                _waveNumber++;
+                waveNumberText.SetText("Vague: {0}", _waveNumber);
+                _patientsToSpawn = 4 + _waveNumber;
+            }
         }
 
         void GeneratePatient()
