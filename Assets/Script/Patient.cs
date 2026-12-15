@@ -8,21 +8,22 @@ namespace Script
 {
     public class Patient : MonoBehaviour
     {
-        [Header("Paramètres")]
-        [Range(0f, 10f)] public float moveSpeed = 7f;
+        [Header("Paramètres")] [Range(0f, 10f)]
+        public float moveSpeed = 7f;
+
         public PatientStates state;
         public float timeBeforeDeath = 10f;
+        public float distanceToBed = 1.5f;
 
-        public bool Preselected = false;
-        
-        [Header("Prefab Pablo")]
-        public GameObject PabloPrefab;
+        public bool preselected = false;
+
+        [Header("Prefab Pablo")] public GameObject PabloPrefab;
 
         private Rigidbody2D _rigidbody2D;
         private float timer = 0f;
         public TMP_Text TimerText;
         public TMP_Text Interaction;
-        
+
         public Vector2 SelfDirection { get; set; }
         public Room assignedRoom;
 
@@ -35,13 +36,14 @@ namespace Script
             {
                 Debug.LogError("TMP_Text component not found in children.");
             }
+
             SelfDirection = Vector2.zero;
         }
 
         // Update is called once per frame
         private void Update()
         {
-            Interaction.SetText(Preselected ? "E" : "");
+            Interaction.SetText(preselected ? "E" : "");
             switch (state)
             {
                 case Waiting:
@@ -51,6 +53,7 @@ namespace Script
                     {
                         state = Dead;
                     }
+
                     if (timeBeforeDeath - timer < 0) TimerText.SetText("0");
                     else TimerText.SetText("{0:0}", timeBeforeDeath - timer);
                     break;
@@ -61,7 +64,18 @@ namespace Script
                     break;
                 case Laying:
                     Debug.Log("Laying");
-                    _rigidbody2D.linearVelocity = Vector2.zero;
+                    var toBed = (Vector2)assignedRoom.bed.position - _rigidbody2D.position;
+                    if (toBed.magnitude > distanceToBed)
+                    {
+                        SelfDirection = toBed.normalized;
+                        Movement.Move(SelfDirection, moveSpeed, _rigidbody2D);
+                    }
+                    else
+                    {
+                        _rigidbody2D.linearVelocity = Vector2.zero;
+                        transform.position = new Vector2(assignedRoom.bed.position.x, assignedRoom.bed.position.y);
+                        _rigidbody2D.rotation = -90;
+                    }
                     // Waiting for treatment
                     break;
                 case Dead:
@@ -86,6 +100,5 @@ namespace Script
                     break;
             }
         }
-        
     }
 }

@@ -77,19 +77,19 @@ namespace Assets.Script
                         // If the patient is close enough to the player, and no other patient is preselected
                         if (!_onePatientIsReady && distance < distanceNearPlayer)
                         {
-                            patient.Preselected = true;
+                            patient.preselected = true;
                             _onePatientIsReady = true;
                         // If the patient is preselected but the player is now too far
-                        } else if (patient.Preselected && distance > distanceNearPlayer)
+                        } else if (patient.preselected && distance > distanceNearPlayer)
                         {
-                            patient.Preselected = false;
+                            patient.preselected = false;
                             _onePatientIsReady = false;
                         }
                         // If the patient is preselected and the player is interacting with it
-                        if (patient.Preselected && _player.isInteracting)
+                        if (patient.preselected && _player.isInteracting)
                         {
                             patient.state = PatientStates.FollowingPlayer;
-                            patient.Preselected = false;
+                            patient.preselected = false;
                         }
                         break;
                     
