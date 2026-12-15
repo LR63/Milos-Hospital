@@ -1,10 +1,11 @@
+using TMPro;
 using UnityEngine;
 
 namespace Script
 {
     public class Room : MonoBehaviour
     {
-        private bool _isOccupied = false;
+        public bool isOccupied = false;
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
@@ -14,7 +15,7 @@ namespace Script
         // Update is called once per frame
         void Update()
         {
-
+            
         }
     }
 }

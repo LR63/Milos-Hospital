@@ -72,25 +72,43 @@ namespace Assets.Script
                 switch (patient.state)
                 {
                     case PatientStates.Waiting:
-                        if (!_onePatientIsReady && (_playerTransform.position - patient.transform.position).magnitude < distanceNearPlayer)
+                        var distance = (_playerTransform.position - patient.transform.position).magnitude;
+                        
+                        // If the patient is close enough to the player, and no other patient is preselected
+                        if (!_onePatientIsReady && distance < distanceNearPlayer)
                         {
-                            patient.CanBePicked = true;
+                            patient.Preselected = true;
                             _onePatientIsReady = true;
-                        } else if (patient.CanBePicked &&
-                                   (_playerTransform.position - patient.transform.position).magnitude >
-                                   distanceNearPlayer)
+                        // If the patient is preselected but the player is now too far
+                        } else if (patient.Preselected && distance > distanceNearPlayer)
                         {
-                            patient.CanBePicked = false;
+                            patient.Preselected = false;
                             _onePatientIsReady = false;
                         }
-
-                        if (patient.CanBePicked && _player.isInteracting)
+                        // If the patient is preselected and the player is interacting with it
+                        if (patient.Preselected && _player.isInteracting)
                         {
                             patient.state = PatientStates.FollowingPlayer;
+                            patient.Preselected = false;
                         }
                         break;
+                    
                     case PatientStates.FollowingPlayer:
-                        patient.SelfDirection = Movement.CoordinatesToFollowPlayer(patient.transform,_playerTransform,distanceNearPlayer);
+                        // If the patient is being dropped by the player
+                        if (_player.canDropPatient && _player.isInteracting)
+                        {
+                            patient.state = PatientStates.Laying;
+                            patient.assignedRoom = _player.currentRoom;
+                            patient.assignedRoom.isOccupied = true;
+                            _player.canDropPatient = false;
+                            _player.IsGuidingAPatient = false;
+                            _onePatientIsReady = false;
+                        }
+                        // Else, the patient follows the player
+                        else
+                        {
+                            patient.SelfDirection = Movement.CoordinatesToFollowPlayer(patient.transform,_playerTransform,distanceNearPlayer);
+                        }
                         break;
                     case PatientStates.Exited:
                         _remainingPatients--;

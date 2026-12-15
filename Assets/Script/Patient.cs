@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.Serialization;
 using static Script.PatientStates;
 using TMPro;
+using Unity.VisualScripting;
 
 namespace Script
 {
@@ -12,7 +13,7 @@ namespace Script
         public PatientStates state;
         public float timeBeforeDeath = 10f;
 
-        public bool CanBePicked = false;
+        public bool Preselected = false;
         
         [Header("Prefab Pablo")]
         public GameObject PabloPrefab;
@@ -21,8 +22,9 @@ namespace Script
         private float timer = 0f;
         public TMP_Text TimerText;
         public TMP_Text Interaction;
-
+        
         public Vector2 SelfDirection { get; set; }
+        public Room assignedRoom;
 
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -39,14 +41,7 @@ namespace Script
         // Update is called once per frame
         private void Update()
         {
-            if (CanBePicked)
-            {
-                Interaction.SetText("E");
-            }
-            else
-            {
-                Interaction.SetText("");
-            }
+            Interaction.SetText(Preselected ? "E" : "");
             switch (state)
             {
                 case Waiting:
@@ -60,9 +55,13 @@ namespace Script
                     else TimerText.SetText("{0:0}", timeBeforeDeath - timer);
                     break;
                 case FollowingPlayer:
+                    Debug.Log("FollowingPlayer");
+                    TimerText.SetText("");
                     Movement.Move(SelfDirection, moveSpeed, _rigidbody2D);
                     break;
                 case Laying:
+                    Debug.Log("Laying");
+                    _rigidbody2D.linearVelocity = Vector2.zero;
                     // Waiting for treatment
                     break;
                 case Dead:

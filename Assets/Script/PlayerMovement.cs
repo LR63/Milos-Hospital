@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Script;
-using UnityEngine.Serialization;
+using TMPro;
 
 namespace Assets.Script
 {
@@ -17,9 +17,14 @@ namespace Assets.Script
 
         private Vector2 _move;
         public bool isInteracting = false;
+        public bool canDropPatient = false;
+
+        public Room currentRoom;
 
         private Rigidbody2D _rigidbody2D;
         public Boolean IsGuidingAPatient { get; set; }
+        
+        public TMP_Text Interaction;
 
         // private SpriteRenderer _spriteRenderer;
 
@@ -36,18 +41,45 @@ namespace Assets.Script
             
             //_spriteRenderer = gameObject.transform.Find("Sprites").GetComponent<SpriteRenderer>();
             IsGuidingAPatient = false;
+            
+            if (Interaction == null)
+            {
+                Debug.LogError("TMP_Text component not found in children.");
+            }
         }
 
         // Update is called once per frame
         private void Update()
         {
+            Interaction.SetText(canDropPatient ? "E" : "");
             _move = _moveAction.ReadValue<Vector2>();
             isInteracting = (_interaction.ReadValue<float>()==1.0f);
             Movement.Move(_move, moveSpeed, _rigidbody2D);
+        }
 
-            if (isInteracting)
+        private void OnTriggerEnter2D(Collider2D other)
+        {
+            if (other.CompareTag("Room"))
             {
-                Debug.Log("Interacting");
+                var room = other.GetComponent<Room>();
+                if (room == null)
+                {
+                    throw new NullReferenceException("Room couldn't be found");
+                }
+
+                if (!room.isOccupied)
+                {
+                    canDropPatient = true;
+                    currentRoom = room;
+                }
+            }
+        }
+
+        private void OnTriggerExit2D(Collider2D other)
+        {
+            if (other.CompareTag("Room"))
+            {
+                canDropPatient = false;
             }
             if (canMove)
             {
