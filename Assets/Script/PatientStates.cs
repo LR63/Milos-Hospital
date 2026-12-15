@@ -3,7 +3,7 @@ namespace Script
     public enum PatientStates
     {
         Waiting,
-        Walking,
+        FollowingPlayer,
         Laying,
         WalkingOut,
         Running,

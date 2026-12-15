@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Script;
+using TMPro;
 
 namespace Assets.Script
 {
@@ -11,11 +12,19 @@ namespace Assets.Script
         [Range(0f, 10f)] public float moveSpeed = 7f;
         public bool canMove = true;
 
-        private InputAction moveAction;
+        private InputAction _moveAction;
+        private InputAction _interaction;
 
         private Vector2 _move;
+        public bool isInteracting = false;
+        public bool canDropPatient = false;
+
+        public Room currentRoom;
 
         private Rigidbody2D _rigidbody2D;
+        public Boolean IsGuidingAPatient { get; set; }
+
+        public TMP_Text Interaction;
 
         // private SpriteRenderer _spriteRenderer;
 
@@ -23,21 +32,59 @@ namespace Assets.Script
         private void Start()
         {
             _rigidbody2D = GetComponent<Rigidbody2D>();
-            moveAction = InputSystem.actions.FindAction("Move");
-            if (moveAction == null) throw new NullReferenceException("Couldn't find InputAction");
+
+            _moveAction = InputSystem.actions.FindAction("Move");
+            if (_moveAction == null) throw new NullReferenceException("Couldn't find InputAction");
+
+            _interaction = InputSystem.actions.FindAction("Interact");
+            if (_interaction == null) throw new NullReferenceException("Couldn't find InputAction");
+
             //_spriteRenderer = gameObject.transform.Find("Sprites").GetComponent<SpriteRenderer>();
+            IsGuidingAPatient = false;
+
+            if (Interaction == null)
+            {
+                Debug.LogError("TMP_Text component not found in children.");
+            }
         }
 
         // Update is called once per frame
         private void Update()
         {
-            _move = moveAction.ReadValue<Vector2>();
+            canDropPatient = IsGuidingAPatient && currentRoom != null && !currentRoom.isOccupied;
+            Interaction.SetText(canDropPatient ? "E" : "");
+            _move = _moveAction.ReadValue<Vector2>();
+            isInteracting = (_interaction.ReadValue<float>()==1.0f);
             if (canMove)
             {
                 Movement.Move(_move, moveSpeed, _rigidbody2D);
-            } else 
+            }
+            else
             {
                 Movement.Move(Vector2.zero, moveSpeed, _rigidbody2D);
+            }
+        }
+
+        private void OnTriggerEnter2D(Collider2D other)
+        {
+            if (other.CompareTag("Room"))
+            {
+                var room = other.GetComponent<Room>();
+                if (room == null)
+                {
+                    throw new NullReferenceException("Room couldn't be found");
+                }
+
+                currentRoom = room;
+            }
+        }
+
+        private void OnTriggerExit2D(Collider2D other)
+        {
+            if (other.CompareTag("Room") && other.GetComponent<Room>() == currentRoom)
+            {
+                canDropPatient = false;
+                currentRoom = null;
             }
         }
     }
