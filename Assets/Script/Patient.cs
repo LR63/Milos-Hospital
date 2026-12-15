@@ -58,12 +58,10 @@ namespace Script
                     else TimerText.SetText("{0:0}", timeBeforeDeath - timer);
                     break;
                 case FollowingPlayer:
-                    Debug.Log("FollowingPlayer");
                     TimerText.SetText("");
                     Movement.Move(SelfDirection, moveSpeed, _rigidbody2D);
                     break;
                 case Laying:
-                    Debug.Log("Laying");
                     var toBed = (Vector2)assignedRoom.bed.position - _rigidbody2D.position;
                     if (toBed.magnitude > distanceToBed)
                     {

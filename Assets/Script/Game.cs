@@ -24,6 +24,7 @@ namespace Assets.Script
         public float distanceNearPlayer = 1.5f;
         
         private Transform _playerTransform;
+        public MinigameManager minigameManager;
         
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
