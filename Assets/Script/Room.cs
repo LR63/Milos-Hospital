@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-namespace Script
+namespace Assets.Script
 {
     public class Room : MonoBehaviour
     {
@@ -17,7 +17,7 @@ namespace Script
         {
             if (miniGameZone == null)
             {
-                Debug.LogError("Mini game not found in room.");
+                Debug.LogError("Mini game Zone not found in room.");
             }
             if (bed == null)
             {
@@ -26,12 +26,12 @@ namespace Script
             _enterMiniGame = miniGameZone.GetComponent<EnterMiniGame>();
             if (_enterMiniGame == null)
             {
-                Debug.LogError("Mini game not found in room.");
+                Debug.LogError("Enter Mini Game Script not found in room.");
             }
             _enterMiniGame.manager = FindAnyObjectByType<MinigameManager>();
             if (_enterMiniGame.manager == null)
             {
-                Debug.LogError("Mini game manager not found.");
+                Debug.LogError("Mini game manager Script not found in scene.");
             }
         }
 

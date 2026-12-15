@@ -23,7 +23,7 @@ namespace Assets.Script
 
         private Rigidbody2D _rigidbody2D;
         public Boolean IsGuidingAPatient { get; set; }
-        
+
         public TMP_Text Interaction;
 
         // private SpriteRenderer _spriteRenderer;
@@ -32,16 +32,16 @@ namespace Assets.Script
         private void Start()
         {
             _rigidbody2D = GetComponent<Rigidbody2D>();
-            
+
             _moveAction = InputSystem.actions.FindAction("Move");
             if (_moveAction == null) throw new NullReferenceException("Couldn't find InputAction");
-            
+
             _interaction = InputSystem.actions.FindAction("Interact");
             if (_interaction == null) throw new NullReferenceException("Couldn't find InputAction");
-            
+
             //_spriteRenderer = gameObject.transform.Find("Sprites").GetComponent<SpriteRenderer>();
             IsGuidingAPatient = false;
-            
+
             if (Interaction == null)
             {
                 Debug.LogError("TMP_Text component not found in children.");
@@ -51,10 +51,18 @@ namespace Assets.Script
         // Update is called once per frame
         private void Update()
         {
+            canDropPatient = IsGuidingAPatient && currentRoom != null && !currentRoom.isOccupied;
             Interaction.SetText(canDropPatient ? "E" : "");
             _move = _moveAction.ReadValue<Vector2>();
             isInteracting = (_interaction.ReadValue<float>()==1.0f);
-            Movement.Move(_move, moveSpeed, _rigidbody2D);
+            if (canMove)
+            {
+                Movement.Move(_move, moveSpeed, _rigidbody2D);
+            }
+            else
+            {
+                Movement.Move(Vector2.zero, moveSpeed, _rigidbody2D);
+            }
         }
 
         private void OnTriggerEnter2D(Collider2D other)
@@ -67,26 +75,16 @@ namespace Assets.Script
                     throw new NullReferenceException("Room couldn't be found");
                 }
 
-                if (!room.isOccupied)
-                {
-                    canDropPatient = true;
-                    currentRoom = room;
-                }
+                currentRoom = room;
             }
         }
 
         private void OnTriggerExit2D(Collider2D other)
         {
-            if (other.CompareTag("Room"))
+            if (other.CompareTag("Room") && other.GetComponent<Room>() == currentRoom)
             {
                 canDropPatient = false;
-            }
-            if (canMove)
-            {
-                Movement.Move(_move, moveSpeed, _rigidbody2D);
-            } else 
-            {
-                Movement.Move(Vector2.zero, moveSpeed, _rigidbody2D);
+                currentRoom = null;
             }
         }
     }

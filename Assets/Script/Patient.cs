@@ -3,6 +3,7 @@ using UnityEngine.Serialization;
 using static Script.PatientStates;
 using TMPro;
 using Unity.VisualScripting;
+using Assets.Script;
 
 namespace Script
 {

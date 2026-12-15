@@ -380,7 +380,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.00007344037, y: 0.0040594265}
+  m_Offset: {x: -0.0059538223, y: -0.0020850562}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -390,5 +390,5 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.16613139, y: 0.085413724}
+  m_Size: {x: 0.15407687, y: 0.07312476}
   m_EdgeRadius: 0
