@@ -6,36 +6,45 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Serialization;
 using static Script.PatientStates;
+using Unity.VisualScripting;
+using Assets.Script;
 
 namespace Assets.Script
 {
     public class Patient : MonoBehaviour
     {
-        [Header("Paramètres")]
-        [Range(0f, 10f)] public float moveSpeed = 7f;
-        public PatientStates state = WalkingOut;
-        public float timeBeforeDeath = 10f;
+        [Header("Paramètres")] [Range(0f, 10f)]
+        public float moveSpeed = 7f;
 
-        [Header("Prefab Pablo")]
-        public GameObject PabloPrefab;
+        public PatientStates state;
+        public float timeBeforeDeath = 10f;
+        public float distanceToBed = 1.5f;
+
+        public bool preselected = false;
+
+        [Header("Prefab Pablo")] public GameObject PabloPrefab;
 
         public WaitingRoom WaitingRoom { get; set; }
         private Seat _seat;
         private Rigidbody2D _rigidbody2D;
         private float timer = 0f;
-        private TMP_Text _textMeshPro;
+        public TMP_Text TimerText;
+        public TMP_Text Interaction;
+
+        public Vector2 SelfDirection { get; set; }
+        public Room assignedRoom;
 
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         private void Start()
         {
             _rigidbody2D = GetComponent<Rigidbody2D>();
-            _textMeshPro = GetComponentInChildren<TMP_Text>();
-            if (_textMeshPro == null)
+            if (TimerText == null || Interaction == null)
             {
                 Debug.LogError("TMP_Text component not found in children.");
             }
-            // Debug.Log(state);
+
+            SelfDirection = Vector2.zero;
         }
 
         private void MoveToSeat()
@@ -60,6 +69,7 @@ namespace Assets.Script
         // Update is called once per frame
         private void Update()
         {
+            Interaction.SetText(preselected ? "E" : "");
             switch (state)
             {
                 case Arriving:
@@ -82,13 +92,27 @@ namespace Assets.Script
                         _seat.IsOccupied = false;
                         state = Dead;
                     }
-                    if (timeBeforeDeath - timer < 0) _textMeshPro.SetText("0");
-                    else _textMeshPro.SetText("{0:0}", timeBeforeDeath - timer);
+
+                    if (timeBeforeDeath - timer < 0) TimerText.SetText("0");
+                    else TimerText.SetText("{0:0}", timeBeforeDeath - timer);
                     break;
-                case Walking:
-                    // Walking toward a room
+                case FollowingPlayer:
+                    TimerText.SetText("");
+                    Movement.Move(SelfDirection, moveSpeed, _rigidbody2D);
                     break;
                 case Laying:
+                    var toBed = (Vector2)assignedRoom.bed.position - _rigidbody2D.position;
+                    if (toBed.magnitude > distanceToBed)
+                    {
+                        SelfDirection = toBed.normalized;
+                        Movement.Move(SelfDirection, moveSpeed, _rigidbody2D);
+                    }
+                    else
+                    {
+                        _rigidbody2D.linearVelocity = Vector2.zero;
+                        transform.position = new Vector2(assignedRoom.bed.position.x, assignedRoom.bed.position.y);
+                        _rigidbody2D.rotation = -90;
+                    }
                     // Waiting for treatment
                     break;
                 case Dead:

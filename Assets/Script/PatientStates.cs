@@ -4,7 +4,7 @@ namespace Script
     {
         Arriving,
         Waiting,
-        Walking,
+        FollowingPlayer,
         Laying,
         WalkingOut,
         Running,
