@@ -17,7 +17,7 @@ public class MinigameManager : MonoBehaviour
 
     private float currentTime;
     private bool isPlaying = false;
-    public EnterMiniGame EnterMiniGame{get; private set;} // Zone qui correspond au mini-jeu en cours
+    public EnterMiniGame EnterMiniGame { get; private set; } // Zone qui correspond au mini-jeu en cours
     public bool IsPlaying => isPlaying; // Propriété publique qui équivaut à un getter pour isPlaying
 
     public void OpenMinigame(EnterMiniGame enterMiniGame)
@@ -62,7 +62,15 @@ public class MinigameManager : MonoBehaviour
     {
         if (!isPlaying) return;
         isPlaying = false;
-        Debug.Log("Victoire");
+        if (EnterMiniGame != null && EnterMiniGame.Room != null)
+        {
+            Debug.Log("Traitement du patient");
+            EnterMiniGame.Room.CompleteTreatment();
+        }
+        else
+        {
+            Debug.LogError("EnterMiniGame or Room is null.");
+        }
         CloseMinigame();
     }
 

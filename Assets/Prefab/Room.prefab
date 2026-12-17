@@ -347,6 +347,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnterMiniGame
   manager: {fileID: 0}
+  room: {fileID: 2738464461355308748}
 --- !u!61 &3357438208493244546
 BoxCollider2D:
   m_ObjectHideFlags: 0

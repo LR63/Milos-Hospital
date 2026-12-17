@@ -1,9 +1,11 @@
+using Assets.Script;
 using UnityEngine;
 
 [RequireComponent(typeof(SpriteRenderer))]
 public class EnterMiniGame : MonoBehaviour
 {
     public MinigameManager manager;
+    public Room Room { get; set; }
 
     void OnTriggerEnter2D(Collider2D other)
     {

@@ -118,8 +118,7 @@ namespace Assets.Script
                         {
                             patient.state = PatientStates.Laying;
                             patient.assignedRoom = _player.currentRoom;
-                            patient.assignedRoom.isOccupied = true;
-                            patient.assignedRoom.HandleMiniGameZone();
+                            patient.assignedRoom.AssignPatient(patient);
                             _player.canDropPatient = false;
                             _player.IsGuidingAPatient = false;
                             _player.isInteracting = false;

@@ -136,5 +136,11 @@ namespace Assets.Script
                     break;
             }
         }
+        public void Heal()
+        {
+            _rigidbody2D.rotation = 0f;
+            assignedRoom = null;
+            state = WalkingOut;
+        }
     }
 }

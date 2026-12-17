@@ -10,7 +10,8 @@ namespace Assets.Script
         public Transform bed;
         public GameObject miniGameZone;
         private EnterMiniGame _enterMiniGame;
-        
+        public Patient CurrentPatient { get; private set; }
+
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
@@ -40,11 +41,31 @@ namespace Assets.Script
             {
                 miniGameZone.SetActive(true);
                 miniGameZone.GetComponent<SpriteRenderer>().enabled = false;
+                miniGameZone.GetComponent<EnterMiniGame>().Room = this;
             }
             else
             {
                 miniGameZone.SetActive(false);
             }
+        }
+
+        public void AssignPatient(Patient patient)
+        {
+            CurrentPatient = patient;
+            isOccupied = true;
+            HandleMiniGameZone();
+        }
+
+        public void CompleteTreatment()
+        {
+            if (CurrentPatient != null)
+            {
+                CurrentPatient.Heal(); 
+                CurrentPatient = null;
+            }
+
+            isOccupied = false;
+            HandleMiniGameZone();
         }
     }
 }
