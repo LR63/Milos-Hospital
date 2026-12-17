@@ -6,7 +6,6 @@ namespace Assets.Script
 {
     public class Room : MonoBehaviour
     {
-        
         public bool isOccupied = false;
         public Transform bed;
         public GameObject miniGameZone;
@@ -35,12 +34,12 @@ namespace Assets.Script
             }
         }
 
-        // Update is called once per frame
-        void Update()
+        public void HandleMiniGameZone()
         {
             if (isOccupied)
             {
                 miniGameZone.SetActive(true);
+                miniGameZone.GetComponent<SpriteRenderer>().enabled = false;
             }
             else
             {

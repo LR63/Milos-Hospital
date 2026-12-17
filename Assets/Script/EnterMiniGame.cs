@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[RequireComponent(typeof(SpriteRenderer))]
 public class EnterMiniGame : MonoBehaviour
 {
     public MinigameManager manager;
@@ -8,13 +9,21 @@ public class EnterMiniGame : MonoBehaviour
     {
         if (other.CompareTag("Player") && manager != null)
         {
-            if (manager.IsPlaying)
+            if (manager.IsPlaying && manager.EnterMiniGame == this)
             {
                 manager.ShowMinigame();
             }
-            else
+            else if (!manager.IsPlaying)
             {
-                manager.OpenMinigame();
+                if (GetComponent<SpriteRenderer>() == null)
+                {
+                    Debug.LogError("SpriteRenderer component not found in EnterMiniGame.");
+                }
+                else
+                {
+                    GetComponent<SpriteRenderer>().enabled = true;
+                }
+                manager.OpenMinigame(this);
             }
         }
     }

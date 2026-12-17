@@ -17,9 +17,12 @@ public class MinigameManager : MonoBehaviour
 
     private float currentTime;
     private bool isPlaying = false;
+    public EnterMiniGame EnterMiniGame{get; private set;} // Zone qui correspond au mini-jeu en cours
     public bool IsPlaying => isPlaying; // Propriété publique qui équivaut à un getter pour isPlaying
-    public void OpenMinigame()
+
+    public void OpenMinigame(EnterMiniGame enterMiniGame)
     {
+        this.EnterMiniGame = enterMiniGame;
         currentTime = maxTime;
         isPlaying = true;
         if (timerBar != null)

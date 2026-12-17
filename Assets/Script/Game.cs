@@ -119,6 +119,7 @@ namespace Assets.Script
                             patient.state = PatientStates.Laying;
                             patient.assignedRoom = _player.currentRoom;
                             patient.assignedRoom.isOccupied = true;
+                            patient.assignedRoom.HandleMiniGameZone();
                             _player.canDropPatient = false;
                             _player.IsGuidingAPatient = false;
                             _player.isInteracting = false;
@@ -149,12 +150,12 @@ namespace Assets.Script
         {
             for (var i = 0; i < 2; i++)
             {
-                var newRoom = Instantiate(roomPrefab, new Vector2(16f - i * 5.5f, 8.5f), Quaternion.identity);
+                var newRoom = Instantiate(roomPrefab, new Vector2(14f - i * 9.5f, 8f), Quaternion.identity);
                 _rooms.Add(newRoom.GetComponent<Room>());
             }
             for (var i = 0; i < 2; i++)
             {
-                var newRoom = Instantiate(roomPrefab, new Vector2(16f - i * 5.5f, -8.5f), Quaternion.identity);
+                var newRoom = Instantiate(roomPrefab, new Vector2(14f - i * 9.5f, -8f), Quaternion.identity);
                 _rooms.Add(newRoom.GetComponent<Room>());
             }
         }
