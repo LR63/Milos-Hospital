@@ -5,7 +5,7 @@ using UnityEngine.Events;
 using UnityEngine.UI;
 
 // Singleton
-public class MinigameManager : MonoBehaviour
+public class MiniGameManager : MonoBehaviour
 {
     [Header("Chrono")]
     public RectTransform timerBar;
@@ -21,11 +21,11 @@ public class MinigameManager : MonoBehaviour
     private float currentTime;
     public bool IsPlaying { get; private set; } = false;
 
-    private static readonly MinigameManager instance = new();
+    private static readonly MiniGameManager instance = new();
 
-    private MinigameManager(){}
+    private MiniGameManager(){}
 
-    public static MinigameManager Instance
+    public static MiniGameManager Instance
     {
         get { return instance; }
     }
