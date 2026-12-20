@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using System.Linq;
+using Assets.Script;
+using System;
 
 // Classe pour associer un Sprite d'item avec un Sprite de slot
 [System.Serializable]
@@ -11,7 +13,7 @@ public class ItemData
     public Sprite slotSprite;
 }
 
-public class MiniGame_DragAndDrop : MonoBehaviour
+public class MiniGame_DragAndDrop : MonoBehaviour, IMiniGame
 {
     [Header("Liste des Objets")]
     public List<ItemData> allItems; 
@@ -29,11 +31,9 @@ public class MiniGame_DragAndDrop : MonoBehaviour
     public RectTransform slotsContainer;
     public RectTransform itemsContainer;
 
-    public MinigameManager manager;
     private int itemsPlacedCorrectly = 0;
 
-    // Appelée par "OnGameStart" de MinigameManager.cs
-    public void InitMinigame()
+    public void InitMiniGame()
     {
         itemsPlacedCorrectly = 0;
 
@@ -85,14 +85,11 @@ public class MiniGame_DragAndDrop : MonoBehaviour
         }
     }
 
-    public void OnItemPlacedCorrectly()
+    public Boolean IsMiniGameWon()
     {
-        itemsPlacedCorrectly++;
-        if (itemsPlacedCorrectly >= itemsToGenerate)
-        {
-            manager.WinGame();
-        }
+        return itemsPlacedCorrectly >= itemsToGenerate;
     }
+    public Boolean IsMiniGameLost() { return false; }
 
     void SetRandomPosition(RectTransform rectTransform, RectTransform container, List<Rect> placedRects)
     {
@@ -119,8 +116,8 @@ public class MiniGame_DragAndDrop : MonoBehaviour
         // Boucle pour trouver une position libre
         for (int attempt = 0; attempt < maxAttempts; attempt++)
         {
-            randomX = Random.Range(minX, maxX);
-            randomY = Random.Range(minY, maxY);
+            randomX = UnityEngine.Random.Range(minX, maxX);
+            randomY = UnityEngine.Random.Range(minY, maxY);
 
             // On crée une "zone" autour de l'objet
             newRect = new Rect(
