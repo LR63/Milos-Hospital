@@ -11,22 +11,21 @@ public class MiniGameManager : MonoBehaviour
     [Header("Chrono")]
     public RectTransform timerBar;
     public float maxTime = 10f;
+
     private float initialTimerWidth;
-
     private GameObject minigamePanel; // Panel du mini-jeu, à changer selon le mini-jeu
-    private IMiniGame miniGame; // Référence au mini-jeu actuel
-
+    private IMiniGame miniGame; // Référence au mini-jeu actuel, à changer selon le mini-jeu
     private float currentTime;
-    public bool IsPlaying { get; private set; } = false;
+    public MiniGameStates State { get; set; }
 
+    // Implémentation et initialisation du singleton
     private static readonly MiniGameManager instance = new();
-
-    private MiniGameManager(){}
-
+    private MiniGameManager() { }
     public static MiniGameManager Instance
     {
         get { return instance; }
     }
+
 
     private void ChooseMiniGame()
     {
@@ -44,7 +43,7 @@ public class MiniGameManager : MonoBehaviour
     {
         ChooseMiniGame();
         currentTime = maxTime;
-        IsPlaying = true;
+        State = MiniGameStates.Playing;
         if (timerBar != null)
         {
             if (initialTimerWidth == 0)
@@ -59,7 +58,7 @@ public class MiniGameManager : MonoBehaviour
 
     void Update()
     {
-        if (!IsPlaying || timerBar == null) return;
+        if (State != MiniGameStates.Playing || timerBar == null) return;
 
         if (currentTime > 0)
         {
@@ -88,18 +87,15 @@ public class MiniGameManager : MonoBehaviour
 
     private void WinGame()
     {
-        CloseMinigame();
+        State = MiniGameStates.Won;
+        minigamePanel.SetActive(false);
     }
 
     private void LoseGame()
     {
+        State = MiniGameStates.Lost;
         timerBar.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 0);
-        CloseMinigame();
-    }
-
-    private void CloseMinigame()
-    {
-        IsPlaying = false;
         minigamePanel.SetActive(false);
     }
+
 }

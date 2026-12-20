@@ -1,4 +1,4 @@
-namespace Script
+namespace Assets.Script
 {
     public enum PatientStates
     {

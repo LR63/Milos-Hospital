@@ -1,13 +1,11 @@
-using Script;
 using System;
 using TMPro;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Serialization;
-using static Script.PatientStates;
+using static Assets.Script.PatientStates;
 using Unity.VisualScripting;
-using Assets.Script;
 
 namespace Assets.Script
 {
