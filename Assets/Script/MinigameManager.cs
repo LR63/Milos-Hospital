@@ -1,7 +1,10 @@
+using System;
+using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.Events;
+using UnityEngine.UI;
 
+// Singleton
 public class MinigameManager : MonoBehaviour
 {
     [Header("Chrono")]
@@ -16,15 +19,21 @@ public class MinigameManager : MonoBehaviour
     public GameObject minigamePanel; // Panel du mini-jeu, à changer selon le mini-jeu
 
     private float currentTime;
-    private bool isPlaying = false;
-    public EnterMiniGame EnterMiniGame { get; private set; } // Zone qui correspond au mini-jeu en cours
-    public bool IsPlaying => isPlaying; // Propriété publique qui équivaut à un getter pour isPlaying
+    public bool IsPlaying { get; private set; } = false;
 
-    public void OpenMinigame(EnterMiniGame enterMiniGame)
+    private static readonly MinigameManager instance = new();
+
+    private MinigameManager(){}
+
+    public static MinigameManager Instance
     {
-        this.EnterMiniGame = enterMiniGame;
+        get { return instance; }
+    }
+
+    public void OpenMinigame()
+    {
         currentTime = maxTime;
-        isPlaying = true;
+        IsPlaying = true;
         if (timerBar != null)
         {
             if (initialTimerWidth == 0)
@@ -40,7 +49,7 @@ public class MinigameManager : MonoBehaviour
 
     void Update()
     {
-        if (!isPlaying || timerBar == null) return;
+        if (!IsPlaying || timerBar == null) return;
 
         if (currentTime > 0)
         {
@@ -60,32 +69,18 @@ public class MinigameManager : MonoBehaviour
 
     public void WinGame()
     {
-        if (!isPlaying) return;
-        isPlaying = false;
-        if (EnterMiniGame != null && EnterMiniGame.Room != null)
-        {
-            Debug.Log("Traitement du patient");
-            EnterMiniGame.Room.CompleteTreatment();
-        }
-        else
-        {
-            Debug.LogError("EnterMiniGame or Room is null.");
-        }
         CloseMinigame();
     }
 
     public void LoseGame()
     {
-        if (!isPlaying) return;
-        isPlaying = false;
         timerBar.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 0);
-        Debug.Log("Défaite");
         CloseMinigame();
     }
 
     public void CloseMinigame()
     {
-        isPlaying = false;
+        IsPlaying = false;
         minigamePanel.SetActive(false);
     }
 }
