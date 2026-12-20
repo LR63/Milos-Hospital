@@ -1,3 +1,4 @@
+using Assets.Script;
 using System;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -12,11 +13,8 @@ public class MiniGameManager : MonoBehaviour
     public float maxTime = 10f;
     private float initialTimerWidth;
 
-    [Header("Événements personnalisés")]
-    public UnityEvent onGameStart; // Fonction init du mini-jeu, à changer selon le mini-jeu
-
-    [Header("Panel du mini-jeu")]
-    public GameObject minigamePanel; // Panel du mini-jeu, à changer selon le mini-jeu
+    private GameObject minigamePanel; // Panel du mini-jeu, à changer selon le mini-jeu
+    private IMiniGame miniGame; // Référence au mini-jeu actuel
 
     private float currentTime;
     public bool IsPlaying { get; private set; } = false;
@@ -30,8 +28,21 @@ public class MiniGameManager : MonoBehaviour
         get { return instance; }
     }
 
+    private void ChooseMiniGame()
+    {
+        // Choisit le mini-jeu à jouer (ici, on choisit juste MiniGame_DragAndDrop en attendant d'autres options)
+        minigamePanel = FindAnyObjectByType<MiniGame_DragAndDrop>().gameObject;
+        miniGame = FindAnyObjectByType<MiniGame_DragAndDrop>();
+        if (miniGame == null || minigamePanel == null)
+        {
+            Debug.LogError("Aucun mini-jeu trouvé dans la scène.");
+            return;
+        }
+    }
+
     public void OpenMinigame()
     {
+        ChooseMiniGame();
         currentTime = maxTime;
         IsPlaying = true;
         if (timerBar != null)
@@ -42,8 +53,7 @@ public class MiniGameManager : MonoBehaviour
             }
             timerBar.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, initialTimerWidth);
         }
-
-        onGameStart.Invoke();
+        miniGame.InitMiniGame();
         minigamePanel.SetActive(true);
     }
 
@@ -61,24 +71,33 @@ public class MiniGameManager : MonoBehaviour
         {
             LoseGame();
         }
+
+        if (miniGame.IsMiniGameWon())
+        {
+            WinGame();
+        }
+        else if (miniGame.IsMiniGameLost())
+        {
+            LoseGame();
+        }
     }
 
     public void ShowMinigame() => minigamePanel.SetActive(true);
 
     public void HideMinigame() => minigamePanel.SetActive(false);
 
-    public void WinGame()
+    private void WinGame()
     {
         CloseMinigame();
     }
 
-    public void LoseGame()
+    private void LoseGame()
     {
         timerBar.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 0);
         CloseMinigame();
     }
 
-    public void CloseMinigame()
+    private void CloseMinigame()
     {
         IsPlaying = false;
         minigamePanel.SetActive(false);
