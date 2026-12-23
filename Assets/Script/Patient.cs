@@ -9,136 +9,201 @@ using Unity.VisualScripting;
 
 namespace Assets.Script
 {
+    [RequireComponent(typeof(Rigidbody2D))]
     public class Patient : MonoBehaviour
     {
-        [Header("Paramètres")] [Range(0f, 10f)]
-        public float moveSpeed = 7f;
-
-        public PatientStates state;
+        [Header("Paramètres")]
+        [Range(0f, 10f)] public float moveSpeed = 7f;
         public float timeBeforeDeath = 10f;
         public float distanceToBed = 1.5f;
 
-        public bool preselected = false;
+        [Header("Prefab Pablo")]
+        public GameObject PabloPrefab;
 
-        [Header("Prefab Pablo")] public GameObject PabloPrefab;
-
-        public WaitingRoom WaitingRoom { get; set; }
-        private Seat _seat;
-        private Rigidbody2D _rigidbody2D;
-        private float timer = 0f;
+        [Header("UI")]
         public TMP_Text TimerText;
         public TMP_Text Interaction;
 
-        public Vector2 SelfDirection { get; set; }
-        public Room assignedRoom;
+        [field: SerializeField]
+        public PatientStates State { get; private set; }
 
+        public WaitingRoom WaitingRoom { get; set; }
 
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
-        private void Start()
+        private Seat _seat;
+        private Rigidbody2D _rigidbody2D;
+        private float _timer = 0f;
+        private bool _preselected = false;
+
+        private Transform _followTarget;
+        private float _followDistance;
+        private Room _assignedRoom;
+
+        private void Awake()
         {
             _rigidbody2D = GetComponent<Rigidbody2D>();
+        }
+
+        private void Start()
+        {
             if (TimerText == null || Interaction == null)
             {
                 Debug.LogError("TMP_Text component not found in children.");
             }
-
-            SelfDirection = Vector2.zero;
-        }
-
-        private void MoveToSeat()
-        {
-            if (_seat != null)
+            else
             {
-                Vector2 direction = _seat.SeatObject.transform.position - transform.position;
-                float distance = direction.magnitude;
-                if (distance > 0.1f)
-                {
-                    Vector2 moveDirection = direction.normalized;
-                    Movement.Move(moveDirection, moveSpeed, _rigidbody2D);
-                }
-                else
-                {
-                    Movement.Move(Vector2.zero, moveSpeed, _rigidbody2D);
-                    state = Waiting;
-                }
+                Interaction.SetText("");
             }
         }
 
-        // Update is called once per frame
         private void Update()
         {
-            Interaction.SetText(preselected ? "E" : "");
-            switch (state)
+            switch (State)
             {
                 case Arriving:
-                    // Arriving at the hospital
-                    if (_seat != null)
-                    {
-                        MoveToSeat();
-                    }
-                    else
-                    {
-                        _seat = WaitingRoom.GetFirstEmpty();
-                        _seat.IsOccupied = true;
-                    }
+                    HandleArriving();
                     break;
-                case Waiting:
-                    // Waiting for an empty room
-                    timer += Time.deltaTime;
-                    if (timer > timeBeforeDeath)
-                    {
-                        _seat.IsOccupied = false;
-                        state = Dead;
-                    }
 
-                    if (timeBeforeDeath - timer < 0) TimerText.SetText("0");
-                    else TimerText.SetText("{0:0}", timeBeforeDeath - timer);
+                case Waiting:
+                    HandleWaiting();
                     break;
+
                 case FollowingPlayer:
-                    TimerText.SetText("");
-                    Movement.Move(SelfDirection, moveSpeed, _rigidbody2D);
+                    HandleFollowing();
                     break;
+
                 case Laying:
-                    var toBed = (Vector2)assignedRoom.bed.position - _rigidbody2D.position;
-                    if (toBed.magnitude > distanceToBed)
-                    {
-                        SelfDirection = toBed.normalized;
-                        Movement.Move(SelfDirection, moveSpeed, _rigidbody2D);
-                    }
-                    else
-                    {
-                        _rigidbody2D.linearVelocity = Vector2.zero;
-                        transform.position = new Vector2(assignedRoom.bed.position.x, assignedRoom.bed.position.y);
-                        _rigidbody2D.rotation = -90;
-                    }
-                    // Waiting for treatment
+                    HandleLaying();
                     break;
+
                 case Dead:
-                    // Dead
-                    _ = Instantiate(PabloPrefab, transform.position, Quaternion.identity);
-                    state = Exited;
+                    Instantiate(PabloPrefab, transform.position, Quaternion.identity);
+                    State = Exited;
                     break;
-                case Running:
-                    // Panic
-                    break;
+
                 case WalkingOut:
-                    // Leaving after treatment
-                    Movement.Move(new Vector2(-1, 0), moveSpeed, _rigidbody2D);
-                    if (_rigidbody2D.position.x < -11) state = Exited;
+                    Movement.Move(Vector2.left, moveSpeed, _rigidbody2D);
+                    if (_rigidbody2D.position.x < -11f)
+                    {
+                        State = Exited;
+                    }
                     break;
+
                 case Exited:
-                    // Ready to be removed from the list
-                    Destroy(this.gameObject);
+                    Destroy(gameObject);
                     break;
+
+                case Running:
                 default:
                     break;
             }
         }
+
+        public void SetPreselected(bool isPreselected)
+        {
+            if (_preselected == isPreselected) return;
+
+            _preselected = isPreselected;
+            if (Interaction != null)
+            {
+                Interaction.SetText(_preselected ? "E" : "");
+            }
+        }
+
+        public void StartFollowing(Transform target, float followDistance)
+        {
+            ReleaseSeat();
+            SetPreselected(false);
+            if (TimerText != null) TimerText.SetText("");
+
+            _followTarget = target;
+            _followDistance = followDistance;
+            State = FollowingPlayer;
+        }
+
+        public void AssignToRoom(Room room)
+        {
+            _assignedRoom = room;
+            _followTarget = null;
+            State = Laying;
+        }
+
         public void Heal()
         {
             _rigidbody2D.rotation = 0f;
-            assignedRoom = null;
-            state = WalkingOut;
+            _assignedRoom = null;
+            State = WalkingOut;
+        }
+
+        private void HandleArriving()
+        {
+            if (_seat == null)
+            {
+                _seat = WaitingRoom.GetFirstEmpty();
+                if (_seat != null) _seat.IsOccupied = true;
+                return;
+            }
+
+            Vector2 direction = _seat.SeatObject.transform.position - transform.position;
+            if (direction.magnitude > 0.1f)
+            {
+                Movement.Move(direction.normalized, moveSpeed, _rigidbody2D);
+            }
+            else
+            {
+                Movement.Move(Vector2.zero, moveSpeed, _rigidbody2D);
+                State = Waiting;
+            }
+        }
+
+        private void HandleWaiting()
+        {
+            _timer += Time.deltaTime;
+            float remaining = timeBeforeDeath - _timer;
+
+            if (remaining <= 0f)
+            {
+                TimerText.SetText("0");
+                ReleaseSeat();
+                SetPreselected(false);
+                State = Dead;
+                return;
+            }
+
+            TimerText.SetText("{0:0}", remaining);
+        }
+
+        private void HandleFollowing()
+        {
+            if (_followTarget == null) return;
+
+            Vector2 direction = Movement.CoordinatesToFollowPlayer(transform, _followTarget, _followDistance);
+            Movement.Move(direction, moveSpeed, _rigidbody2D);
+        }
+
+        private void HandleLaying()
+        {
+            if (_assignedRoom == null) return;
+
+            Vector2 toBed = (Vector2)_assignedRoom.bed.position - _rigidbody2D.position;
+            if (toBed.magnitude > distanceToBed)
+            {
+                Movement.Move(toBed.normalized, moveSpeed, _rigidbody2D);
+            }
+            else
+            {
+                _rigidbody2D.linearVelocity = Vector2.zero;
+                transform.position = new Vector2(_assignedRoom.bed.position.x, _assignedRoom.bed.position.y);
+                _rigidbody2D.rotation = -90f;
+            }
+        }
+
+        private void ReleaseSeat()
+        {
+            if (_seat != null)
+            {
+                _seat.IsOccupied = false;
+                _seat = null;
+            }
         }
     }
 }

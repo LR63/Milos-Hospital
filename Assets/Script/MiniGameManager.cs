@@ -11,7 +11,6 @@ public class MiniGameManager : MonoBehaviour
     private GameObject minigamePanel; // Panel du mini-jeu, à changer selon le mini-jeu
     private IMiniGame miniGame; // Référence au mini-jeu actuel, à changer selon le mini-jeu
     private float currentTime;
-
     public MiniGameStates State { get; set; } = MiniGameStates.Waiting;
     public MiniGameSession CurrentSession { get; private set; }
 
@@ -24,6 +23,7 @@ public class MiniGameManager : MonoBehaviour
             Destroy(gameObject);
             return;
         }
+
         Instance = this;
     }
 
@@ -88,34 +88,26 @@ public class MiniGameManager : MonoBehaviour
         }
     }
 
-    public void ShowMinigame()
-    {
-        if (minigamePanel != null) minigamePanel.SetActive(true);
-    }
+    public void ShowMinigame() => minigamePanel.SetActive(true);
 
-    public void HideMinigame()
-    {
-        if (minigamePanel != null) minigamePanel.SetActive(false);
-    }
+    public void HideMinigame() => minigamePanel.SetActive(false);
 
     private void WinGame()
     {
+        CurrentSession?.Complete();
         State = MiniGameStates.Won;
-        HideMinigame();
-
-        var session = CurrentSession;
-        CurrentSession = null;
-        session?.Complete();
+        minigamePanel.SetActive(false);
+        CurrentSession?.Close();
     }
 
     private void LoseGame()
     {
         State = MiniGameStates.Lost;
-        timerBar.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 0);
-        HideMinigame();
-
-        var session = CurrentSession;
-        CurrentSession = null;
-        session?.Close();
+        if (timerBar != null)
+        {
+            timerBar.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 0);
+        }
+        minigamePanel.SetActive(false);
+        CurrentSession?.Close();
     }
 }

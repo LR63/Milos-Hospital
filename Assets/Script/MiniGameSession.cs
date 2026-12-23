@@ -26,6 +26,7 @@ namespace Assets.Script
         {
             IsPatientReady = false;
             TriggerZone.gameObject.SetActive(true);
+            Room.isOccupied = true;
             if (TriggerZone.TryGetComponent<SpriteRenderer>(out var renderer))
             {
                 renderer.enabled = false;
@@ -40,7 +41,7 @@ namespace Assets.Script
 
         public void OnPlayerEnteredZone()
         {
-            if (MiniGameManager.Instance.State != MiniGameStates.Waiting) return;
+            if (MiniGameManager.Instance.State == MiniGameStates.Playing && MiniGameManager.Instance.CurrentSession != this) return;
 
             if (TriggerZone.TryGetComponent<SpriteRenderer>(out var renderer))
             {
@@ -52,13 +53,13 @@ namespace Assets.Script
         public void OnPlayerExitedZone()
         {
             if (MiniGameManager.Instance.State != MiniGameStates.Playing) return;
+            if (MiniGameManager.Instance.CurrentSession != this) return;
             MiniGameManager.Instance.HideMinigame();
         }
 
         public void Complete()
         {
             Patient.Heal();
-            Close();
         }
 
         public void Close()
@@ -66,6 +67,7 @@ namespace Assets.Script
             MiniGameManager.Instance.State = MiniGameStates.Waiting;
             IsPatientReady = false;
             TriggerZone.gameObject.SetActive(false);
+            Room.isOccupied = false;
         }
     }
 }

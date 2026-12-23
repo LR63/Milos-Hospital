@@ -296,7 +296,6 @@ MonoBehaviour:
   remainingPatientsText: {fileID: 921280660}
   waitingRoom: {fileID: 1820353243}
   distanceNearPlayer: 1.5
-  minigameManager: {fileID: 1428205520}
 --- !u!1 &335035838
 GameObject:
   m_ObjectHideFlags: 0
@@ -2421,8 +2420,9 @@ GameObject:
   - component: {fileID: 1224377690}
   - component: {fileID: 1224377689}
   - component: {fileID: 1224377688}
-  - component: {fileID: 1224377691}
   - component: {fileID: 1224377692}
+  - component: {fileID: 1224377694}
+  - component: {fileID: 1224377693}
   m_Layer: 0
   m_Name: Milo
   m_TagString: Player
@@ -2533,24 +2533,6 @@ Transform:
   - {fileID: 1170108781}
   m_Father: {fileID: 124116954}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1224377691
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1224377686}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 89855cb166840482cbf9597485319d9e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
-  moveSpeed: 7
-  canMove: 1
-  isInteracting: 0
-  canDropPatient: 0
-  currentRoom: {fileID: 0}
-  Interaction: {fileID: 1170108782}
 --- !u!61 &1224377692
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -2597,6 +2579,35 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
+--- !u!114 &1224377693
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1224377686}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d22558ee4f7d7624c9714c894919fd62, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Assets.Script.Player
+  interactionText: {fileID: 1170108782}
+  followDistance: 1.5
+  actualPatient: {fileID: 0}
+--- !u!114 &1224377694
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1224377686}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89855cb166840482cbf9597485319d9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Assets.Script.PlayerMovement
+  moveSpeed: 7
+  canMove: 1
 --- !u!1 &1383670181
 GameObject:
   m_ObjectHideFlags: 0
@@ -2974,22 +2985,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MinigameTimer
   timerBar: {fileID: 2124058653}
   maxTime: 30
-  onGameStart:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 2079644488}
-        m_TargetAssemblyTypeName: MiniGame_DragAndDrop, Assembly-CSharp
-        m_MethodName: InitMinigame
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  minigamePanel: {fileID: 2079644483}
 --- !u!1 &1591466370
 GameObject:
   m_ObjectHideFlags: 0
@@ -3421,14 +3416,13 @@ MonoBehaviour:
     slotSprite: {fileID: 560767445095921971, guid: 41a8222ddc937954f8870d22ea67e3c5, type: 3}
   - itemSprite: {fileID: 1641749230627347584, guid: f7a85eaf11189e640a489bb93bfc4cc3, type: 3}
     slotSprite: {fileID: 6043587740773402447, guid: 1ddca14ffce27b34385c2eb174be97c8, type: 3}
-  itemsToGenerate: 9
+  itemsToGenerate: 5
   scaleMultiplier: 2.5
   padding: 20
   slotPrefab: {fileID: 1352701442259317395, guid: f3d6de6f48e6c3a48af10bdd16c57328, type: 3}
   itemPrefab: {fileID: 5594282953333024974, guid: 13af70b38aa3eea46a30e3fffab81eae, type: 3}
   slotsContainer: {fileID: 868431344}
   itemsContainer: {fileID: 2091386357}
-  manager: {fileID: 1428205520}
 --- !u!1 &2091386356
 GameObject:
   m_ObjectHideFlags: 0

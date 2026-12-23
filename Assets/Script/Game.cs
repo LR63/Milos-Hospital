@@ -15,45 +15,51 @@ namespace Assets.Script
         public TMP_Text remainingPatientsText;
         public WaitingRoom waitingRoom;
         public float distanceNearPlayer = 1.5f;
-        public MinigameManager minigameManager;
 
         private int _waveNumber = 0;
-        private int _remainingPatients = 0;
         private int _patientsToSpawn = 0;
-        private List<Patient> _patients = new();
+        private readonly List<Patient> _patients = new();
+
         private float _timeSinceLastPatient = 0f;
         private float _timeBeforeNextPatient = 0f;
-        private readonly List<Room> _rooms = new();
-
-        private PlayerMovement _player;
-        private Transform _playerTransform;
-        private bool _onePatientIsReady = false;
         private bool _isGameOver = false;
+        private readonly Dictionary<Room, EnterMiniGame> _roomDictionary = new(); // Dictionnaire pour associer chaque Room à son EnterMiniGame
 
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
-        void Start()
+        private Player _player;
+
+        private void Start()
         {
             GenerateRooms();
-            // GameObject patientTest = Instantiate(patientPrefab, new Vector2(0, 0), Quaternion.identity);
-
-            _player = FindAnyObjectByType<PlayerMovement>();
-            _playerTransform = _player.transform;
+            _player = FindAnyObjectByType<Player>();
+            if (_player == null)
+            {
+                Debug.LogError("Player introuvable dans la scène.");
+            }
         }
 
         public void EndGame()
         {
             if (_isGameOver) return;
             _isGameOver = true;
+
             Debug.Log("Game Over");
-            var milo = FindAnyObjectByType<PlayerMovement>();
-            milo.canMove = false;
+            if (_player != null)
+            {
+                _player.SetCanMove(false);
+            }
             endMenu.SetActive(true);
         }
 
-        // Update is called once per frame
-        void Update()
+        private void Update()
         {
-            UpdatePatients();
+            UpdatePreselection();
+            HandleWaveSpawning();
+        }
+
+        private void HandleWaveSpawning()
+        {
+            _timeSinceLastPatient += Time.deltaTime;
+
             if (_patientsToSpawn > 0 && _timeSinceLastPatient > _timeBeforeNextPatient && waitingRoom.GetFirstEmpty() != null)
             {
                 _timeSinceLastPatient = 0f;
@@ -61,11 +67,10 @@ namespace Assets.Script
                 GeneratePatient();
                 _patientsToSpawn--;
             }
-            _timeSinceLastPatient += Time.deltaTime;
-            _remainingPatients = _patients.Count;
+
             remainingPatientsText.SetText("Patients restants: {0}", _patientsToSpawn);
 
-            if (_remainingPatients == 0)
+            if (_patients.Count == 0 && _patientsToSpawn == 0)
             {
                 _waveNumber++;
                 waveNumberText.SetText("Vague: {0}", _waveNumber);
@@ -73,89 +78,66 @@ namespace Assets.Script
             }
         }
 
-        void GeneratePatient()
+        private void GeneratePatient()
         {
-            Patient newPatient = Instantiate(patientPrefab, new Vector2(0, 0), Quaternion.identity);
+            Patient newPatient = Instantiate(patientPrefab, Vector2.zero, Quaternion.identity);
             newPatient.WaitingRoom = waitingRoom;
             _patients.Add(newPatient);
         }
 
-        void UpdatePatients()
+        private void UpdatePreselection()
         {
-            foreach (var patient in _patients.ToList())
+            Patient closestWaitingPatient = null;
+            float closestDistance = distanceNearPlayer;
+            bool canPreselect = _player != null && !_player.IsGuidingPatient;
+
+            for (int i = _patients.Count - 1; i >= 0; i--)
             {
-                switch (patient.state)
+                Patient patient = _patients[i];
+
+                if (patient.State == PatientStates.Exited)
                 {
-                    case PatientStates.Waiting:
-                        var distance = (_playerTransform.position - patient.transform.position).magnitude;
-
-                        // If the patient is close enough to the player, and no other patient is preselected
-                        if (!_onePatientIsReady && !_player.IsGuidingAPatient && distance < distanceNearPlayer)
-                        {
-                            patient.preselected = true;
-                            _onePatientIsReady = true;
-                        }
-                        // If the patient is preselected but the player is now too far
-                        else if (patient.preselected && distance > distanceNearPlayer)
-                        {
-                            patient.preselected = false;
-                            _onePatientIsReady = false;
-                        }
-                        // If the patient is preselected and the player is interacting with it
-                        if (patient.preselected && !_player.IsGuidingAPatient && _player.isInteracting)
-                        {
-                            patient.state = PatientStates.FollowingPlayer;
-                            patient.preselected = false;
-                            _player.IsGuidingAPatient = true;
-                            _player.isInteracting = false;
-                        }
-                        break;
-
-                    case PatientStates.FollowingPlayer:
-                        // If the patient is being dropped by the player
-                        if (_player.canDropPatient && _player.currentRoom != null && !_player.currentRoom.isOccupied && _player.isInteracting)
-                        {
-                            patient.state = PatientStates.Laying;
-                            patient.assignedRoom = _player.currentRoom;
-                            patient.assignedRoom.AssignPatient(patient);
-                            _player.canDropPatient = false;
-                            _player.IsGuidingAPatient = false;
-                            _player.isInteracting = false;
-                            _onePatientIsReady = false;
-                        }
-                        // Else, the patient follows the player
-                        else
-                        {
-                            patient.SelfDirection = Movement.CoordinatesToFollowPlayer(patient.transform, _playerTransform, distanceNearPlayer);
-                        }
-                        break;
-                    case PatientStates.Exited:
-                        if (patient.preselected)
-                        {
-                            patient.preselected = false;
-                            _onePatientIsReady = false;
-                        }
-                        _remainingPatients--;
-                        _patients.Remove(patient);
-                        break;
-                    default:
-                        break;
+                    _patients.RemoveAt(i);
+                    continue;
                 }
+
+                if (canPreselect && patient.State == PatientStates.Waiting)
+                {
+                    float distance = Vector2.Distance(_player.transform.position, patient.transform.position);
+                    if (distance < closestDistance)
+                    {
+                        closestDistance = distance;
+                        closestWaitingPatient = patient;
+                    }
+                }
+            }
+
+            if (_player != null)
+            {
+                _player.SetPreselectedPatient(closestWaitingPatient);
             }
         }
 
-        void GenerateRooms()
+        private void GenerateRooms()
         {
-            for (var i = 0; i < 2; i++)
+            for (int i = 0; i < 2; i++)
             {
-                var newRoom = Instantiate(roomPrefab, new Vector2(14f - i * 9.5f, 8f), Quaternion.identity);
-                _rooms.Add(newRoom.GetComponent<Room>());
+                var topRoom = Instantiate(roomPrefab, new Vector2(14f - i * 9.5f, 8f), Quaternion.identity);
+                var topRoomScript = topRoom.GetComponent<Room>();
+                _roomDictionary[topRoomScript] = topRoom.GetComponentInChildren<EnterMiniGame>(true);
+
+                var bottomRoom = Instantiate(roomPrefab, new Vector2(14f - i * 9.5f, -8f), Quaternion.identity);
+                var bottomRoomScript = bottomRoom.GetComponent<Room>();
+                _roomDictionary[bottomRoomScript] = bottomRoom.GetComponentInChildren<EnterMiniGame>(true);
             }
-            for (var i = 0; i < 2; i++)
-            {
-                var newRoom = Instantiate(roomPrefab, new Vector2(14f - i * 9.5f, -8f), Quaternion.identity);
-                _rooms.Add(newRoom.GetComponent<Room>());
-            }
+        }
+
+        public void StartMiniGameSession(Room room, Patient patient)
+        {
+            var triggerZone = _roomDictionary[room];
+            var session = new MiniGameSession(room, triggerZone, patient);
+            triggerZone.Session = session;
+            session.Start();
         }
     }
 }

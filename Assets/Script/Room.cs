@@ -8,33 +8,16 @@ namespace Assets.Script
     {
         public bool isOccupied = false;
         public Transform bed;
-        public GameObject miniGameZone;
-        private EnterMiniGame _enterMiniGame;
-        public Patient CurrentPatient { get; private set; }
 
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
-            if (miniGameZone == null)
-            {
-                Debug.LogError("Mini game Zone not found in room.");
-            }
             if (bed == null)
             {
                 Debug.LogError("Bed not found in room.");
             }
-            _enterMiniGame = miniGameZone.GetComponent<EnterMiniGame>();
-            if (_enterMiniGame == null)
-            {
-                Debug.LogError("Enter Mini Game Script not found in room.");
-            }
-            _enterMiniGame.manager = FindAnyObjectByType<MinigameManager>();
-            if (_enterMiniGame.manager == null)
-            {
-                Debug.LogError("Mini game manager Script not found in scene.");
-            }
         }
 
+        /* A gerer directement dans le MiniGameSession
         public void HandleMiniGameZone()
         {
             if (isOccupied)
@@ -63,9 +46,9 @@ namespace Assets.Script
                 CurrentPatient.Heal(); 
                 CurrentPatient = null;
             }
-
             isOccupied = false;
             HandleMiniGameZone();
         }
+        */
     }
 }
