@@ -41,7 +41,7 @@ public class MiniGame_DragAndDrop : MonoBehaviour, IMiniGame
         foreach (Transform child in itemsContainer) Destroy(child.gameObject);
 
         // On choisit les items à générer aléatoirement
-        List<ItemData> shuffledItems = allItems.OrderBy(x => Random.value).ToList();
+        List<ItemData> shuffledItems = allItems.OrderBy(x => UnityEngine.Random.value).ToList();
         List<ItemData> randomItems = shuffledItems.Take(itemsToGenerate).ToList();
 
         List<Rect> placedSlots = new();
@@ -91,6 +91,10 @@ public class MiniGame_DragAndDrop : MonoBehaviour, IMiniGame
     }
     public Boolean IsMiniGameLost() { return false; }
 
+    public void OnItemPlacedCorrectly()
+    {
+        itemsPlacedCorrectly++;
+    }
     void SetRandomPosition(RectTransform rectTransform, RectTransform container, List<Rect> placedRects)
     {
         // Calcul de la taile de l'objet
