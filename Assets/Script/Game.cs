@@ -6,10 +6,10 @@ namespace Assets.Script
 {
     public class Game : MonoBehaviour
     {
-        public GameObject roomPrefab;
-        public GameObject endMenu;
-        public float distanceNearPlayer = 1.5f;
-        public Wave Wave;
+        [SerializeField] private GameObject roomPrefab;
+        [SerializeField] private GameObject endMenu;
+        [SerializeField] private float distanceNearPlayer = 1.5f;
+        [SerializeField] private Wave Wave;
 
         private bool _isGameOver = false;
         private readonly Dictionary<Room, EnterMiniGame> _roomDictionary = new(); // Dictionnaire pour associer chaque Room à son EnterMiniGame

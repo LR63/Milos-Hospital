@@ -5,9 +5,9 @@ using UnityEngine;
 public class PabloScript : MonoBehaviour
 {
     [Header("Paramètres")]
-    [Range(0f, 10f)] public float moveSpeed = 5f;
-    public float distanceNearPlayer = 1.5f; // Distance à laquelle Pablo considère qu'il est "proche" du joueur
-    public float timeBeforeDisappear = 5f;
+    [Range(0f, 10f)] [SerializeField] private float moveSpeed = 5f;
+    [SerializeField] private float distanceNearPlayer = 1.5f; // Distance à laquelle Pablo considère qu'il est "proche" du joueur
+    [SerializeField] private float timeBeforeDisappear = 5f;
     
     private float timer = 0f;
     private Rigidbody2D _rigidbody2D;

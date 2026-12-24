@@ -26,7 +26,7 @@ namespace Assets.Script
         {
             IsPatientReady = false;
             TriggerZone.gameObject.SetActive(true);
-            Room.isOccupied = true;
+            Room.IsOccupied = true;
             if (TriggerZone.TryGetComponent<SpriteRenderer>(out var renderer))
             {
                 renderer.enabled = false;
@@ -66,7 +66,7 @@ namespace Assets.Script
         {
             IsPatientReady = false;
             TriggerZone.gameObject.SetActive(false);
-            Room.isOccupied = false;
+            Room.IsOccupied = false;
         }
     }
 }

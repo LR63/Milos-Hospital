@@ -4,11 +4,11 @@ using UnityEngine.SceneManagement;
 
 public class EndMenuScript : MonoBehaviour
 {
-    public TMP_Text ChronoText;
-    public float TimeBeforeQuit = 20f;
+    [SerializeField] private TMP_Text ChronoText;
+    [SerializeField] private float TimeBeforeQuit = 20f;
     private float timer = 0f;
 
-    public void Update()
+    private void Update()
     {
         timer += Time.deltaTime;
         if (TimeBeforeQuit - timer < 0) ChronoText.SetText("0");

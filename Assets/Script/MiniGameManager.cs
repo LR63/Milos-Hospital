@@ -4,8 +4,8 @@ using UnityEngine;
 public class MiniGameManager : MonoBehaviour
 {
     [Header("Chrono")]
-    public RectTransform timerBar;
-    public float maxTime = 10f;
+    [SerializeField] private RectTransform timerBar;
+    [SerializeField] private float maxTime = 10f;
 
     private float initialTimerWidth;
     private GameObject minigamePanel; // Panel du mini-jeu, à changer selon le mini-jeu

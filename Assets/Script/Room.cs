@@ -4,8 +4,9 @@ namespace Assets.Script
 {
     public class Room : MonoBehaviour
     {
-        public bool isOccupied = false;
-        public Transform bed;
+        [SerializeField] private Transform bed;
+        public bool IsOccupied { get; set;} = false;
+        public Vector2 BedPosition => bed.position;
 
         void Start()
         {

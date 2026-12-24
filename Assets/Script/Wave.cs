@@ -8,10 +8,10 @@ namespace Assets.Script
 {
     public class Wave : MonoBehaviour
     {
-        public Patient patientPrefab;
-        public TMP_Text waveNumberText;
-        public TMP_Text remainingPatientsText;
-        public WaitingRoom waitingRoom;
+        [SerializeField] private Patient patientPrefab;
+        [SerializeField] private TMP_Text waveNumberText;
+        [SerializeField] private TMP_Text remainingPatientsText;
+        [SerializeField] private WaitingRoom waitingRoom;
 
         private int _waveNumber = 0;
         private int _patientsToSpawn = 0;

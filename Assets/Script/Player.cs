@@ -11,12 +11,12 @@ namespace Assets.Script
     {
         [Header("Références")]
         [FormerlySerializedAs("Interaction")]
-        public TMP_Text interactionText;
+        [SerializeField] private TMP_Text interactionText;
 
         [Header("Paramètres")]
-        public float followDistance = 1.5f;
+        [SerializeField] private float followDistance = 1.5f;
 
-        public Patient actualPatient; // Patient actuellement guidé par le joueur
+        private Patient _actualPatient; // Patient actuellement guidé par le joueur
 
         private Patient _preselectedPatient;
         private Room _currentRoom;
@@ -25,8 +25,8 @@ namespace Assets.Script
         private InputAction _interactAction;
         private bool _lastCanDropState;
 
-        public bool IsGuidingPatient => actualPatient != null;
-        public bool CanDropPatient => IsGuidingPatient && _currentRoom != null && !_currentRoom.isOccupied;
+        public bool IsGuidingPatient => _actualPatient != null;
+        public bool CanDropPatient => IsGuidingPatient && _currentRoom != null && !_currentRoom.IsOccupied;
         private Game game;
 
         private void Awake()
@@ -99,18 +99,18 @@ namespace Assets.Script
 
         private void PickUpPatient(Patient patient)
         {
-            actualPatient = patient;
+            _actualPatient = patient;
             SetPreselectedPatient(null);
-            actualPatient.StartFollowing(transform, followDistance);
+            _actualPatient.StartFollowing(transform, followDistance);
         }
 
         private void TryDropPatientInRoom()
         {
             if (!CanDropPatient) return;
 
-            actualPatient.AssignToRoom(_currentRoom);
-            game.StartMiniGameSession(_currentRoom, actualPatient);
-            actualPatient = null;
+            _actualPatient.AssignToRoom(_currentRoom);
+            game.StartMiniGameSession(_currentRoom, _actualPatient);
+            _actualPatient = null;
         }
 
         private void UpdateInteraction()

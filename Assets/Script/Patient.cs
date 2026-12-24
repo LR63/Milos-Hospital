@@ -9,16 +9,16 @@ namespace Assets.Script
     public class Patient : MonoBehaviour
     {
         [Header("Paramètres")]
-        [Range(0f, 10f)] public float moveSpeed = 7f;
-        public float timeBeforeDeath = 10f;
-        public float distanceToBed = 1.5f;
+        [Range(0f, 10f)] [SerializeField] private float moveSpeed = 7f;
+        [SerializeField] private float timeBeforeDeath = 10f;
+        [SerializeField] private float distanceToBed = 1.5f;
 
         [Header("Prefab Pablo")]
-        public GameObject PabloPrefab;
+        [SerializeField] private GameObject PabloPrefab;
 
         [Header("UI")]
-        public TMP_Text TimerText;
-        public TMP_Text Interaction;
+        [SerializeField] private TMP_Text TimerText;
+        [SerializeField] private TMP_Text Interaction;
 
         [field: SerializeField]
         public PatientStates State { get; private set; }
@@ -180,7 +180,7 @@ namespace Assets.Script
         {
             if (_assignedRoom == null) return;
 
-            Vector2 toBed = (Vector2)_assignedRoom.bed.position - _rigidbody2D.position;
+            Vector2 toBed = (Vector2)_assignedRoom.BedPosition - _rigidbody2D.position;
             if (toBed.magnitude > distanceToBed)
             {
                 Movement.Move(toBed.normalized, moveSpeed, _rigidbody2D);
@@ -188,7 +188,7 @@ namespace Assets.Script
             else
             {
                 _rigidbody2D.linearVelocity = Vector2.zero;
-                transform.position = new Vector2(_assignedRoom.bed.position.x, _assignedRoom.bed.position.y);
+                transform.position = new Vector2(_assignedRoom.BedPosition.x, _assignedRoom.BedPosition.y);
                 _rigidbody2D.rotation = -90f;
             }
         }

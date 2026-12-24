@@ -16,20 +16,20 @@ public class ItemData
 public class MiniGame_DragAndDrop : MonoBehaviour, IMiniGame
 {
     [Header("Liste des Objets")]
-    public List<ItemData> allItems; 
+    [SerializeField] private List<ItemData> allItems;
 
     [Header("Configuration")]
-    public int itemsToGenerate = 5;
-    public float scaleMultiplier = 5f;
-    public float padding = 10f;
+    [SerializeField] private int itemsToGenerate = 5;
+    [SerializeField] private float scaleMultiplier = 5f;
+    [SerializeField] private float padding = 10f;
 
     [Header("Prefabs")]
-    public GameObject slotPrefab;
-    public GameObject itemPrefab;
+    [SerializeField] private GameObject slotPrefab;
+    [SerializeField] private GameObject itemPrefab;
 
     [Header("Conteneurs")]
-    public RectTransform slotsContainer;
-    public RectTransform itemsContainer;
+    [SerializeField] private RectTransform slotsContainer;
+    [SerializeField] private RectTransform itemsContainer;
 
     private int itemsPlacedCorrectly = 0;
 
