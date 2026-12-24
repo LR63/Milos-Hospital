@@ -6,20 +6,11 @@ namespace Assets.Script
 {
     public class Game : MonoBehaviour
     {
-        public Patient patientPrefab;
         public GameObject roomPrefab;
         public GameObject endMenu;
-        public TMP_Text waveNumberText;
-        public TMP_Text remainingPatientsText;
-        public WaitingRoom waitingRoom;
         public float distanceNearPlayer = 1.5f;
+        public Wave Wave;
 
-        private int _waveNumber = 0;
-        private int _patientsToSpawn = 0;
-        private readonly List<Patient> _patients = new();
-
-        private float _timeSinceLastPatient = 0f;
-        private float _timeBeforeNextPatient = 0f;
         private bool _isGameOver = false;
         private readonly Dictionary<Room, EnterMiniGame> _roomDictionary = new(); // Dictionnaire pour associer chaque Room à son EnterMiniGame
 
@@ -51,36 +42,6 @@ namespace Assets.Script
         private void Update()
         {
             UpdatePreselection();
-            HandleWaveSpawning();
-        }
-
-        private void HandleWaveSpawning()
-        {
-            _timeSinceLastPatient += Time.deltaTime;
-
-            if (_patientsToSpawn > 0 && _timeSinceLastPatient > _timeBeforeNextPatient && waitingRoom.GetFirstEmpty() != null)
-            {
-                _timeSinceLastPatient = 0f;
-                _timeBeforeNextPatient = UnityEngine.Random.Range(1f, 3f);
-                GeneratePatient();
-                _patientsToSpawn--;
-            }
-
-            remainingPatientsText.SetText("Patients restants: {0}", _patientsToSpawn);
-
-            if (_patients.Count == 0 && _patientsToSpawn == 0)
-            {
-                _waveNumber++;
-                waveNumberText.SetText("Vague: {0}", _waveNumber);
-                _patientsToSpawn = 4 + _waveNumber;
-            }
-        }
-
-        private void GeneratePatient()
-        {
-            Patient newPatient = Instantiate(patientPrefab, Vector2.zero, Quaternion.identity);
-            newPatient.WaitingRoom = waitingRoom;
-            _patients.Add(newPatient);
         }
 
         private void UpdatePreselection()
@@ -89,13 +50,10 @@ namespace Assets.Script
             float closestDistance = distanceNearPlayer;
             bool canPreselect = _player != null && !_player.IsGuidingPatient;
 
-            for (int i = _patients.Count - 1; i >= 0; i--)
+            foreach (Patient patient in Wave.Patients)
             {
-                Patient patient = _patients[i];
-
                 if (patient.State == PatientStates.Exited)
                 {
-                    _patients.RemoveAt(i);
                     continue;
                 }
 

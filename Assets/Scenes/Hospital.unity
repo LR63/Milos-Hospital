@@ -249,6 +249,7 @@ GameObject:
   m_Component:
   - component: {fileID: 124116954}
   - component: {fileID: 124116955}
+  - component: {fileID: 124116956}
   m_Layer: 0
   m_Name: Game
   m_TagString: Untagged
@@ -289,13 +290,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 319b67655e828645e9936afad3e3407d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Script.Game
-  patientPrefab: {fileID: 6365143218145756676, guid: e4024a0a03658511798327932e9477ab, type: 3}
   roomPrefab: {fileID: 1546931999407171930, guid: cf5a98760d96b6c7aa0db4b91cd70a81, type: 3}
   endMenu: {fileID: 1383670181}
+  distanceNearPlayer: 1.5
+  Wave: {fileID: 124116956}
+--- !u!114 &124116956
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 124116953}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82df44517ec467148a9875947cae1cf4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Assets.Script.Wave
+  patientPrefab: {fileID: 6365143218145756676, guid: e4024a0a03658511798327932e9477ab, type: 3}
   waveNumberText: {fileID: 1398715448}
   remainingPatientsText: {fileID: 921280660}
   waitingRoom: {fileID: 1820353243}
-  distanceNearPlayer: 1.5
 --- !u!1 &335035838
 GameObject:
   m_ObjectHideFlags: 0
