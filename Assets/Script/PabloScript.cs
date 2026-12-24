@@ -5,52 +5,45 @@ using UnityEngine;
 public class PabloScript : MonoBehaviour
 {
     [Header("Paramètres")]
-    [Range(0f, 10f)] [SerializeField] private float moveSpeed = 5f;
+    [Range(0f, 10f)][SerializeField] private float moveSpeed = 5f;
     [SerializeField] private float distanceNearPlayer = 1.5f; // Distance à laquelle Pablo considère qu'il est "proche" du joueur
     [SerializeField] private float timeBeforeDisappear = 5f;
-    
-    private float timer = 0f;
+
+    private float _timer = 0f;
     private Rigidbody2D _rigidbody2D;
-    private Transform playerTransform;
-    private Game game;
+    private Transform _playerTransform;
+    private Game _game;
+    private Vector2 _moveDirection;
 
     private void Start()
     {
         _rigidbody2D = GetComponent<Rigidbody2D>();
-        game = FindAnyObjectByType<Game>();
+        _game = FindAnyObjectByType<Game>();
 
         var player = FindAnyObjectByType<PlayerMovement>();
         if (player != null)
         {
-            playerTransform = player.transform;
+            _playerTransform = player.transform;
         }
     }
 
     private void Update()
     {
         TimerUpdate();
+        if (_playerTransform == null) return;
 
-        if (playerTransform == null) return; // Fallback : si on a pas trouvé le joueur, on ne fait rien
-
-        Vector2 direction = playerTransform.position - transform.position; // direction vers le joueur
-        float distance = direction.magnitude; // distance entre Pablo et le joueur
-
-        if (distance > distanceNearPlayer)
+        _moveDirection = Movement.CoordinatesToFollowPlayer(transform, _playerTransform, distanceNearPlayer);
+        if (_moveDirection == Vector2.zero)
         {
-            Vector2 moveDirection = direction.normalized; // Vecteur unitaire de direction
-            Movement.Move(moveDirection, moveSpeed, _rigidbody2D);
+            _game.EndGame();
         }
-        else
-        {
-            Movement.Move(Vector2.zero, moveSpeed, _rigidbody2D);
-            game.EndGame();
-        }
+        Movement.Move(_moveDirection, moveSpeed, _rigidbody2D);
     }
 
     private void TimerUpdate()
     {
-        timer += Time.deltaTime;
-        if (timer > timeBeforeDisappear)
+        _timer += Time.deltaTime;
+        if (_timer > timeBeforeDisappear)
         {
             Destroy(this.gameObject);
         }
