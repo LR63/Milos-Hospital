@@ -11,7 +11,7 @@ public class MiniGameManager : MonoBehaviour
     private GameObject minigamePanel; // Panel du mini-jeu, à changer selon le mini-jeu
     private IMiniGame miniGame; // Référence au mini-jeu actuel, à changer selon le mini-jeu
     private float currentTime;
-    public MiniGameStates State { get; set; } = MiniGameStates.Waiting;
+    public bool IsPlaying { get; private set; } = false;
     public MiniGameSession CurrentSession { get; private set; }
 
     public static MiniGameManager Instance { get; private set; }
@@ -47,7 +47,7 @@ public class MiniGameManager : MonoBehaviour
         if (miniGame == null || minigamePanel == null) return;
 
         currentTime = maxTime;
-        State = MiniGameStates.Playing;
+        IsPlaying = true;
 
         if (timerBar != null)
         {
@@ -64,7 +64,7 @@ public class MiniGameManager : MonoBehaviour
 
     private void Update()
     {
-        if (State != MiniGameStates.Playing || timerBar == null) return;
+        if (IsPlaying == false || timerBar == null) return;
 
         if (currentTime > 0)
         {
@@ -95,14 +95,14 @@ public class MiniGameManager : MonoBehaviour
     private void WinGame()
     {
         CurrentSession?.Complete();
-        State = MiniGameStates.Won;
+        IsPlaying = false;
         minigamePanel.SetActive(false);
         CurrentSession?.Close();
     }
 
     private void LoseGame()
     {
-        State = MiniGameStates.Lost;
+        IsPlaying = false;
         if (timerBar != null)
         {
             timerBar.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 0);
