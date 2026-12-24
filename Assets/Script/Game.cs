@@ -8,8 +8,6 @@ namespace Assets.Script
     {
         [SerializeField] private GameObject roomPrefab;
         [SerializeField] private GameObject endMenu;
-        [SerializeField] private float distanceNearPlayer = 1.5f;
-        [SerializeField] private Wave Wave;
 
         private bool _isGameOver = false;
         private readonly Dictionary<Room, EnterMiniGame> _roomDictionary = new(); // Dictionnaire pour associer chaque Room à son EnterMiniGame
@@ -37,41 +35,6 @@ namespace Assets.Script
                 _player.SetCanMove(false);
             }
             endMenu.SetActive(true);
-        }
-
-        private void Update()
-        {
-            UpdatePreselection();
-        }
-
-        private void UpdatePreselection()
-        {
-            Patient closestWaitingPatient = null;
-            float closestDistance = distanceNearPlayer;
-            bool canPreselect = _player != null && !_player.IsGuidingPatient;
-
-            foreach (Patient patient in Wave.Patients)
-            {
-                if (patient.State == PatientStates.Exited)
-                {
-                    continue;
-                }
-
-                if (canPreselect && patient.State == PatientStates.Waiting)
-                {
-                    float distance = Vector2.Distance(_player.transform.position, patient.transform.position);
-                    if (distance < closestDistance)
-                    {
-                        closestDistance = distance;
-                        closestWaitingPatient = patient;
-                    }
-                }
-            }
-
-            if (_player != null)
-            {
-                _player.SetPreselectedPatient(closestWaitingPatient);
-            }
         }
 
         private void GenerateRooms()

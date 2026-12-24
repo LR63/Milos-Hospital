@@ -292,8 +292,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Script.Game
   roomPrefab: {fileID: 1546931999407171930, guid: cf5a98760d96b6c7aa0db4b91cd70a81, type: 3}
   endMenu: {fileID: 1383670181}
-  distanceNearPlayer: 1.5
-  Wave: {fileID: 124116956}
 --- !u!114 &124116956
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2437,6 +2435,7 @@ GameObject:
   - component: {fileID: 1224377692}
   - component: {fileID: 1224377694}
   - component: {fileID: 1224377693}
+  - component: {fileID: 1224377695}
   m_Layer: 0
   m_Name: Milo
   m_TagString: Player
@@ -2607,7 +2606,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Assets.Script.Player
   interactionText: {fileID: 1170108782}
   followDistance: 1.5
-  actualPatient: {fileID: 0}
 --- !u!114 &1224377694
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2622,6 +2620,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Assets.Script.PlayerMovement
   moveSpeed: 7
   canMove: 1
+--- !u!114 &1224377695
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1224377686}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3857923f31815b45b327c0590d6dc78, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Assets.Script.InteractionDetector
+  wave: {fileID: 124116956}
+  distanceNearPlayer: 1.5
 --- !u!1 &1383670181
 GameObject:
   m_ObjectHideFlags: 0

@@ -7,6 +7,7 @@ using UnityEngine.Serialization;
 namespace Assets.Script
 {
     [RequireComponent(typeof(PlayerMovement))]
+    [RequireComponent(typeof(InteractionDetector))]
     public class Player : MonoBehaviour
     {
         [Header("Références")]
@@ -18,20 +19,19 @@ namespace Assets.Script
 
         private Patient _actualPatient; // Patient actuellement guidé par le joueur
 
-        private Patient _preselectedPatient;
-        private Room _currentRoom;
-
         private PlayerMovement _movement;
+        private InteractionDetector _detector;
         private InputAction _interactAction;
         private bool _lastCanDropState;
 
         public bool IsGuidingPatient => _actualPatient != null;
-        public bool CanDropPatient => IsGuidingPatient && _currentRoom != null && !_currentRoom.IsOccupied;
+        public bool CanDropPatient => IsGuidingPatient && _detector.CurrentRoom != null && !_detector.CurrentRoom.IsOccupied;
         private Game game;
 
         private void Awake()
         {
             _movement = GetComponent<PlayerMovement>();
+            _detector = GetComponent<InteractionDetector>();
             game = FindAnyObjectByType<Game>();
         }
 
@@ -55,6 +55,7 @@ namespace Assets.Script
 
         private void Update()
         {
+            _detector.UpdatePreselection(!IsGuidingPatient);
             UpdateInteraction();
 
             if (_interactAction.WasPressedThisFrame())
@@ -67,40 +68,22 @@ namespace Assets.Script
         {
             _movement.canMove = canMove;
         }
-
-        public void SetPreselectedPatient(Patient patient)
-        {
-            if (_preselectedPatient == patient) return;
-
-            if (_preselectedPatient != null)
-            {
-                _preselectedPatient.SetPreselected(false);
-            }
-
-            _preselectedPatient = patient;
-
-            if (_preselectedPatient != null)
-            {
-                _preselectedPatient.SetPreselected(true);
-            }
-        }
-
         private void HandleInteraction()
         {
             if (IsGuidingPatient)
             {
                 TryDropPatientInRoom();
             }
-            else if (_preselectedPatient != null)
+            else if (_detector.PreselectedPatient != null)
             {
-                PickUpPatient(_preselectedPatient);
+                PickUpPatient(_detector.PreselectedPatient);
             }
         }
 
         private void PickUpPatient(Patient patient)
         {
             _actualPatient = patient;
-            SetPreselectedPatient(null);
+            _detector.UpdatePreselection(false);
             _actualPatient.StartFollowing(transform, followDistance);
         }
 
@@ -108,8 +91,9 @@ namespace Assets.Script
         {
             if (!CanDropPatient) return;
 
-            _actualPatient.AssignToRoom(_currentRoom);
-            game.StartMiniGameSession(_currentRoom, _actualPatient);
+            Room targetRoom = _detector.CurrentRoom;
+            _actualPatient.AssignToRoom(targetRoom);
+            game.StartMiniGameSession(targetRoom, _actualPatient);
             _actualPatient = null;
         }
 
@@ -122,30 +106,6 @@ namespace Assets.Script
             {
                 _lastCanDropState = canDrop;
                 interactionText.SetText(canDrop ? "E" : "");
-            }
-        }
-
-        private void OnTriggerEnter2D(Collider2D other)
-        {
-            if (!other.CompareTag("Room")) return;
-
-            if (!other.TryGetComponent<Room>(out var room))
-            {
-                throw new NullReferenceException("Composant Room introuvable sur l'objet tagué 'Room'.");
-            }
-            _currentRoom = room;
-        }
-
-        private void OnTriggerExit2D(Collider2D other)
-        {
-            if (!other.CompareTag("Room")) return;
-
-            if (other.TryGetComponent<Room>(out var room))
-            {
-                if (room == _currentRoom)
-                {
-                    _currentRoom = null;
-                }
             }
         }
     }
