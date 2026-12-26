@@ -42,6 +42,12 @@ public class MiniGameManager : MonoBehaviour
 
     public void OpenMinigame(MiniGameSession session)
     {
+        if (IsPlaying)
+        {
+            ShowMinigame();
+            return;
+        }
+
         CurrentSession = session;
         ChooseMiniGame();
         if (miniGame == null || minigamePanel == null) return;
@@ -59,7 +65,7 @@ public class MiniGameManager : MonoBehaviour
         }
 
         miniGame.InitMiniGame();
-        minigamePanel.SetActive(true);
+        ShowMinigame();
     }
 
     private void Update()
