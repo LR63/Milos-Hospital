@@ -16,6 +16,11 @@ public class Draggable : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDra
         _panelRectTransform = transform.parent.parent.GetComponent<RectTransform>(); // Récupère le panel de MiniGameDragAndDrop 
     }
 
+    void OnDisable()
+    {
+        _canvasGroup.blocksRaycasts = true;
+    }
+
     public void OnBeginDrag(PointerEventData eventData)
     {
         parentAfterDrag = transform.parent;
