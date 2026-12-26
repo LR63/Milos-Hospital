@@ -37,6 +37,7 @@ TODO : WAVE AUGMENTE LA DIFFICULTE (PABLO + RAPIDE, MINI-JEUX + DURS, ...)
 * **`PlayerMovement.cs`** : Lit l'action `"Move"` de l'Input System et délègue le déplacement physique à `Movement`.
 * **`InteractionDetector.cs`** : Détecte la salle sous le joueur (via trigger 2D) et calcule le patient en attente le plus proche dans son rayon (1.5f).
 * **`Patient.cs` & `PatientStates.cs`** : Gèrent le comportement complet d'un patient (arrivée, attente avec timer, suivi du joueur, ...).
+* **`PatientMovement.cs` : Gère les différents mouvements du patient (suivi du joueur, sorti de l'hôpital, aller vers une place, ...) en faisant appel à `Movement`.
 * **`PabloScript.cs`** : Apparait à la mort d'un patient, poursuit le joueur pendant un temps limité et déclenche le *Game Over* s'il touche le joueur.
 * **`Movement.cs`** : Classe fournissant les méthodes de déplacement physique (`Move`) et de suivi du joueur(`CoordinatesToFollowPlayer`).
 
