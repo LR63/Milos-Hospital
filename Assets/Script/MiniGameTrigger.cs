@@ -2,7 +2,7 @@ using Assets.Script;
 using UnityEngine;
 
 [RequireComponent(typeof(SpriteRenderer))]
-public class EnterMiniGame : MonoBehaviour
+public class MiniGameTrigger : MonoBehaviour
 {
     public MiniGameSession Session {get; set; }
 

@@ -10,7 +10,7 @@ namespace Assets.Script
         [SerializeField] private GameObject endMenu;
 
         private bool _isGameOver = false;
-        private readonly Dictionary<Room, EnterMiniGame> _roomDictionary = new(); // Dictionnaire pour associer chaque Room à son EnterMiniGame
+        private readonly Dictionary<Room, MiniGameTrigger> _roomDictionary = new(); // Dictionnaire pour associer chaque Room à son MiniGameTrigger
 
         private Player _player;
 
@@ -43,11 +43,11 @@ namespace Assets.Script
             {
                 var topRoom = Instantiate(roomPrefab, new Vector2(14f - i * 9.5f, 8f), Quaternion.identity);
                 var topRoomScript = topRoom.GetComponent<Room>();
-                _roomDictionary[topRoomScript] = topRoom.GetComponentInChildren<EnterMiniGame>(true);
+                _roomDictionary[topRoomScript] = topRoom.GetComponentInChildren<MiniGameTrigger>(true);
 
                 var bottomRoom = Instantiate(roomPrefab, new Vector2(14f - i * 9.5f, -8f), Quaternion.identity);
                 var bottomRoomScript = bottomRoom.GetComponent<Room>();
-                _roomDictionary[bottomRoomScript] = bottomRoom.GetComponentInChildren<EnterMiniGame>(true);
+                _roomDictionary[bottomRoomScript] = bottomRoom.GetComponentInChildren<MiniGameTrigger>(true);
             }
         }
 

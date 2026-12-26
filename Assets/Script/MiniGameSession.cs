@@ -6,12 +6,12 @@ namespace Assets.Script
     public class MiniGameSession
     {
         public Room Room { get; }
-        public EnterMiniGame TriggerZone { get; }
+        public MiniGameTrigger TriggerZone { get; }
         public Patient Patient { get; }
         public bool IsPatientReady { get; private set; }
 
 
-        public MiniGameSession(Room room, EnterMiniGame triggerZone, Patient patient)
+        public MiniGameSession(Room room, MiniGameTrigger triggerZone, Patient patient)
         {
             if (room == null) throw new ArgumentNullException(nameof(room));
             if (triggerZone == null) throw new ArgumentNullException(nameof(triggerZone));
