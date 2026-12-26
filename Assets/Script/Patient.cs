@@ -85,9 +85,6 @@ namespace Assets.Script
                     break;
 
                 case Exited:
-                    Destroy(gameObject);
-                    break;
-
                 case Running:
                 default:
                     break;
