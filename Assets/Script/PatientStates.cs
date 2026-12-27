@@ -1,7 +1,8 @@
-namespace Script
+namespace Assets.Script
 {
     public enum PatientStates
     {
+        Arriving,
         Waiting,
         FollowingPlayer,
         Laying,

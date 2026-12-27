@@ -1,102 +1,177 @@
-using UnityEngine;
-using UnityEngine.Serialization;
-using static Script.PatientStates;
+using System;
 using TMPro;
-using Unity.VisualScripting;
-using Assets.Script;
+using UnityEngine;
+using static Assets.Script.PatientStates;
 
-namespace Script
+namespace Assets.Script
 {
+    [RequireComponent(typeof(PatientMovement))]
     public class Patient : MonoBehaviour
     {
-        [Header("Paramètres")] [Range(0f, 10f)]
-        public float moveSpeed = 7f;
+        [Header("Paramètres")]
+        [SerializeField] private float timeBeforeDeath = 10f;
 
-        public PatientStates state;
-        public float timeBeforeDeath = 10f;
-        public float distanceToBed = 1.5f;
+        [Header("Prefab Pablo")]
+        [SerializeField] private GameObject PabloPrefab;
 
-        public bool preselected = false;
+        [Header("UI")]
+        [SerializeField] private TMP_Text TimerText;
+        [SerializeField] private TMP_Text Interaction;
 
-        [Header("Prefab Pablo")] public GameObject PabloPrefab;
+        [field: SerializeField]
+        public PatientStates State { get; private set; }
 
-        private Rigidbody2D _rigidbody2D;
-        private float timer = 0f;
-        public TMP_Text TimerText;
-        public TMP_Text Interaction;
+        public WaitingRoom WaitingRoom { get; set; }
 
-        public Vector2 SelfDirection { get; set; }
-        public Room assignedRoom;
+        private Seat _seat;
+        private float _timer = 0f;
+        private bool _preselected = false;
+        private PatientMovement _movement;
+        private Transform _followTarget;
+        private float _followDistance;
+        private Room _assignedRoom;
 
+        private void Awake()
+        {
+            _movement = GetComponent<PatientMovement>();
+        }
 
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
         private void Start()
         {
-            _rigidbody2D = GetComponent<Rigidbody2D>();
             if (TimerText == null || Interaction == null)
             {
                 Debug.LogError("TMP_Text component not found in children.");
             }
-
-            SelfDirection = Vector2.zero;
+            else
+            {
+                Interaction.SetText("");
+            }
         }
 
-        // Update is called once per frame
         private void Update()
         {
-            Interaction.SetText(preselected ? "E" : "");
-            switch (state)
+            switch (State)
             {
-                case Waiting:
-                    // Waiting for an empty room
-                    timer += Time.deltaTime;
-                    if (timer > timeBeforeDeath)
-                    {
-                        state = Dead;
-                    }
+                case Arriving:
+                    HandleArriving();
+                    break;
 
-                    if (timeBeforeDeath - timer < 0) TimerText.SetText("0");
-                    else TimerText.SetText("{0:0}", timeBeforeDeath - timer);
+                case Waiting:
+                    HandleWaiting();
                     break;
+
                 case FollowingPlayer:
-                    TimerText.SetText("");
-                    Movement.Move(SelfDirection, moveSpeed, _rigidbody2D);
+                    HandleFollowing();
                     break;
+
                 case Laying:
-                    var toBed = (Vector2)assignedRoom.bed.position - _rigidbody2D.position;
-                    if (toBed.magnitude > distanceToBed)
-                    {
-                        SelfDirection = toBed.normalized;
-                        Movement.Move(SelfDirection, moveSpeed, _rigidbody2D);
-                    }
-                    else
-                    {
-                        _rigidbody2D.linearVelocity = Vector2.zero;
-                        transform.position = new Vector2(assignedRoom.bed.position.x, assignedRoom.bed.position.y);
-                        _rigidbody2D.rotation = -90;
-                    }
-                    // Waiting for treatment
+                    HandleLaying();
                     break;
+
                 case Dead:
-                    // Dead
-                    _ = Instantiate(PabloPrefab, transform.position, Quaternion.identity);
-                    state = Exited;
+                    Instantiate(PabloPrefab, transform.position, Quaternion.identity);
+                    State = Exited;
                     break;
-                case Running:
-                    // Panic
-                    break;
+
                 case WalkingOut:
-                    // Leaving after treatment
-                    Movement.Move(new Vector2(-1, 0), moveSpeed, _rigidbody2D);
-                    if (_rigidbody2D.position.x < -11) state = Exited;
+                    if (_movement.WalkOut())
+                    {
+                        State = Exited;
+                    }
                     break;
+
                 case Exited:
-                    // Ready to be removed from the list
-                    Destroy(this.gameObject);
-                    break;
+                case Running:
                 default:
-                    Debug.Log("c'est pas normal");
                     break;
+            }
+        }
+
+        public void SetPreselected(bool isPreselected)
+        {
+            if (_preselected == isPreselected) return;
+
+            _preselected = isPreselected;
+            if (Interaction != null)
+            {
+                Interaction.SetText(_preselected ? "E" : "");
+            }
+        }
+
+        public void StartFollowing(Transform target, float followDistance)
+        {
+            ReleaseSeat();
+            SetPreselected(false);
+            if (TimerText != null) TimerText.SetText("");
+
+            _followTarget = target;
+            _followDistance = followDistance;
+            State = FollowingPlayer;
+        }
+
+        public void AssignToRoom(Room room)
+        {
+            _assignedRoom = room;
+            _followTarget = null;
+            State = Laying;
+        }
+
+        public void Heal()
+        {
+            _movement.ResetRotation();
+            _assignedRoom = null;
+            State = WalkingOut;
+        }
+
+        private void HandleArriving()
+        {
+            if (_seat == null)
+            {
+                _seat = WaitingRoom.GetFirstEmpty();
+                if (_seat != null) _seat.IsOccupied = true;
+                return;
+            }
+            if (_movement.MoveTowards(_seat.SeatObject.transform.position))
+            {
+                State = Waiting;
+            }
+        }
+
+        private void HandleWaiting()
+        {
+            _timer += Time.deltaTime;
+            float remaining = timeBeforeDeath - _timer;
+
+            if (remaining <= 0f)
+            {
+                TimerText.SetText("0");
+                ReleaseSeat();
+                SetPreselected(false);
+                State = Dead;
+                return;
+            }
+
+            TimerText.SetText("{0:0}", remaining);
+        }
+
+        private void HandleFollowing()
+        {
+            if (_followTarget == null) return;
+            _movement.Follow(_followTarget, _followDistance);
+        }
+
+        private void HandleLaying()
+        {
+            if (_assignedRoom == null) return;
+            _movement.MoveToBed(_assignedRoom.BedPosition);
+        }
+
+        private void ReleaseSeat()
+        {
+            if (_seat != null)
+            {
+                _seat.IsOccupied = false;
+                _seat = null;
             }
         }
     }

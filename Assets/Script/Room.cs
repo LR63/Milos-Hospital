@@ -1,50 +1,18 @@
-using TMPro;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace Assets.Script
 {
     public class Room : MonoBehaviour
     {
-        
-        public bool isOccupied = false;
-        public Transform bed;
-        public GameObject miniGameZone;
-        private EnterMiniGame _enterMiniGame;
-        
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
+        [SerializeField] private Transform bed;
+        public bool IsOccupied { get; set;} = false;
+        public Vector2 BedPosition => bed.position;
+
         void Start()
         {
-            if (miniGameZone == null)
-            {
-                Debug.LogError("Mini game Zone not found in room.");
-            }
             if (bed == null)
             {
                 Debug.LogError("Bed not found in room.");
-            }
-            _enterMiniGame = miniGameZone.GetComponent<EnterMiniGame>();
-            if (_enterMiniGame == null)
-            {
-                Debug.LogError("Enter Mini Game Script not found in room.");
-            }
-            _enterMiniGame.manager = FindAnyObjectByType<MinigameManager>();
-            if (_enterMiniGame.manager == null)
-            {
-                Debug.LogError("Mini game manager Script not found in scene.");
-            }
-        }
-
-        // Update is called once per frame
-        void Update()
-        {
-            if (isOccupied)
-            {
-                miniGameZone.SetActive(true);
-            }
-            else
-            {
-                miniGameZone.SetActive(false);
             }
         }
     }

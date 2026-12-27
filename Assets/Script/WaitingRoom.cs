@@ -1,0 +1,27 @@
+﻿using System.Collections.Generic;
+using UnityEngine;
+
+namespace Assets.Script
+{
+    public class WaitingRoom : MonoBehaviour
+    {
+        private List<Seat> Seats = new();
+
+        private void Start()
+        {
+            foreach (Transform child in transform)
+            {
+                Seats.Add(new Seat
+                {
+                    SeatObject = child.gameObject,
+                    IsOccupied = false
+                });
+            }
+        }
+
+        public Seat GetFirstEmpty()
+        {
+            return Seats.Find(seat => !seat.IsOccupied);
+        }
+    }
+}

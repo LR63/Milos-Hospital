@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Script
+namespace Assets.Script
 {
     public class Movement : MonoBehaviour
     {

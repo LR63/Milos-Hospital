@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using System.Linq;
+using Assets.Script;
+using System;
 
 // Classe pour associer un Sprite d'item avec un Sprite de slot
 [System.Serializable]
@@ -11,29 +13,27 @@ public class ItemData
     public Sprite slotSprite;
 }
 
-public class MiniGame_DragAndDrop : MonoBehaviour
+public class MiniGame_DragAndDrop : MonoBehaviour, IMiniGame
 {
     [Header("Liste des Objets")]
-    public List<ItemData> allItems; 
+    [SerializeField] private List<ItemData> allItems;
 
     [Header("Configuration")]
-    public int itemsToGenerate = 5;
-    public float scaleMultiplier = 5f;
-    public float padding = 10f;
+    [SerializeField] private int itemsToGenerate = 5;
+    [SerializeField] private float scaleMultiplier = 5f;
+    [SerializeField] private float padding = 10f;
 
     [Header("Prefabs")]
-    public GameObject slotPrefab;
-    public GameObject itemPrefab;
+    [SerializeField] private GameObject slotPrefab;
+    [SerializeField] private GameObject itemPrefab;
 
     [Header("Conteneurs")]
-    public RectTransform slotsContainer;
-    public RectTransform itemsContainer;
+    [SerializeField] private RectTransform slotsContainer;
+    [SerializeField] private RectTransform itemsContainer;
 
-    public MinigameManager manager;
     private int itemsPlacedCorrectly = 0;
 
-    // Appelée par "OnGameStart" de MinigameManager.cs
-    public void InitMinigame()
+    public void InitMiniGame()
     {
         itemsPlacedCorrectly = 0;
 
@@ -41,7 +41,7 @@ public class MiniGame_DragAndDrop : MonoBehaviour
         foreach (Transform child in itemsContainer) Destroy(child.gameObject);
 
         // On choisit les items à générer aléatoirement
-        List<ItemData> shuffledItems = allItems.OrderBy(x => Random.value).ToList();
+        List<ItemData> shuffledItems = allItems.OrderBy(x => UnityEngine.Random.value).ToList();
         List<ItemData> randomItems = shuffledItems.Take(itemsToGenerate).ToList();
 
         List<Rect> placedSlots = new();
@@ -85,15 +85,16 @@ public class MiniGame_DragAndDrop : MonoBehaviour
         }
     }
 
+    public Boolean IsMiniGameWon()
+    {
+        return itemsPlacedCorrectly >= itemsToGenerate;
+    }
+    public Boolean IsMiniGameLost() { return false; }
+
     public void OnItemPlacedCorrectly()
     {
         itemsPlacedCorrectly++;
-        if (itemsPlacedCorrectly >= itemsToGenerate)
-        {
-            manager.WinGame();
-        }
     }
-
     void SetRandomPosition(RectTransform rectTransform, RectTransform container, List<Rect> placedRects)
     {
         // Calcul de la taile de l'objet
@@ -119,8 +120,8 @@ public class MiniGame_DragAndDrop : MonoBehaviour
         // Boucle pour trouver une position libre
         for (int attempt = 0; attempt < maxAttempts; attempt++)
         {
-            randomX = Random.Range(minX, maxX);
-            randomY = Random.Range(minY, maxY);
+            randomX = UnityEngine.Random.Range(minX, maxX);
+            randomY = UnityEngine.Random.Range(minY, maxY);
 
             // On crée une "zone" autour de l'objet
             newRect = new Rect(

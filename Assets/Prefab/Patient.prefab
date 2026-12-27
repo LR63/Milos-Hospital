@@ -375,6 +375,7 @@ GameObject:
   - component: {fileID: 1333255449960834784}
   - component: {fileID: 8998589781531491252}
   - component: {fileID: 6365143218145756676}
+  - component: {fileID: 6493478100215431379}
   m_Layer: 0
   m_Name: Patient
   m_TagString: Untagged
@@ -392,7 +393,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 2, y: 2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6959897993335169301}
@@ -425,7 +426,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -448,7 +449,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 3467058829198950284, guid: c678a276cfd5e9fb89d71efbb007666f, type: 3}
+  m_Sprite: {fileID: -585482306185251011, guid: 6bcf8ecda952c734fa7dc2bd89ebadb5, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -543,12 +544,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b248d1f1960752b6f8e2fcde99244aca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  moveSpeed: 5
-  state: 0
-  timeBeforeDeath: 600
-  distanceToBed: 1.5
-  preselected: 0
+  timeBeforeDeath: 120
   PabloPrefab: {fileID: 244109169023906759, guid: efa51b799e74af242871a0a41c59e551, type: 3}
   TimerText: {fileID: 3825637895821262875}
   Interaction: {fileID: 8477911431459122032}
-  assignedRoom: {fileID: 0}
+  <State>k__BackingField: 0
+--- !u!114 &6493478100215431379
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6258367456522331676}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfda27646dadf82469c5fb12bddbaecc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Assets.Script.PatientMovement
+  moveSpeed: 6
+  distanceToTarget: 0.1
